@@ -1,42 +1,22 @@
-read_csv("data/Sevenello_2026_2/raw/Dataset_mayfield_group.csv") -> Sevenello_2026_2_data
+library(tidyverse)
 
-all_values <- austraits$definitions$pollination_vector_possible$allowed_values_levels |> 
-  traits.build::convert_list_to_df1() |>
-  mutate(synonyms = str_match(value, "Synonyms,\\s*(.*?)\\)")[,2]) 
+# Pivots the contributor's plant-visitor matrix (one row per visitor taxon, one
+# column per plant taxon, "X" = visit recorded) to one row per plant x visitor.
+# The visitor's flower_visitor value is mapped from `Species` via substitutions
+# in metadata.yml; `visitor_taxon_name` is the same name with the spelling of
+# Apis mellifera corrected, for the flower visitor taxon name context.
+# Canola (Brassica napus) is the adjacent crop, so its records are captive_cultivated.
 
-synonyms <- all_values |>
-  separate_longer_delim(synonyms, delim = ", ") |> 
-  filter(!is.na(synonyms)) |> 
-  pull(synonyms)
+read_csv("data/Sevenello_2026_2/raw/Dataset_sevenello_mayfield_group.csv",
+         col_types = cols(.default = "c")) -> Sevenello_2026_2_data
 
-trait_values <- all_values |> pull(key)
-
-austraits$definitions$pollination_vector_possible$allowed_values_levels |> 
-  traits.build::convert_list_to_df1() |>
-  mutate(synonyms = str_match(value, "Synonyms,\\s*(.*?)\\)")[,2]) |>
-  filter(!is.na(synonyms)) |>
-  separate_longer_delim(synonyms, delim = ", ") |>
-  pull(synonyms) -> synonyms
-  
 Sevenello_2026_2_data |>
-  mutate(across(c(6:61), ~ as.character(.x))) |>
-  pivot_longer(cols = c(6:61), names_to = "taxon_name", values_to = "value") |>
+  pivot_longer(cols = -c(Taxa, Family, Species, AusTrait, `Sample size`),
+               names_to = "taxon_name", values_to = "value") |>
+  filter(value == "X") |>
   mutate(
-    value_to_use = case_when(
-      value == "0" ~ NA,
-      value == "X" ~ Taxa
-    )) |>
-  filter(!is.na(value_to_use)) |>
-  mutate(
-    value_to_use2 = case_when(
-      str_to_lower(Species) %in% synonyms ~ Species,
-      str_to_lower(Species) %in% trait_values ~ Species,
-      str_to_lower(Family) %in% synonyms ~ Family,
-      str_to_lower(Family) %in% trait_values ~ Family,
-      Species == "Apis mellifera" ~ "honeybee", 
-      Family == "Halicitidae" ~ "halictidae"
-      ) ,
-    value_to_use = ifelse(!is.na(value_to_use2), value_to_use2, Taxa)
+    taxon_name = str_trim(taxon_name),
+    visitor_taxon_name = str_replace(Species, "^Apis melifera$", "Apis mellifera"),
+    basis_of_record = if_else(taxon_name == "Brassica napus", "captive_cultivated", "field")
   ) |>
   write_csv("data/Sevenello_2026_2/data.csv")
-  
