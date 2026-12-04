@@ -74,7 +74,7 @@ The user will usually hand you the reference list directly (pasted text, a
 screenshot, or a paper PDF) rather than expect you to look it up. If not, **read
 it from the dataset's PDF, which is always in one of two places** --
 `~/GitHub/austraits.build/export/pdfs/` or
-`~/Library/CloudStorage/OneDrive-UNSW/Documents/data_for_GitHub_repos/austraits.build/*processed pdfs/`
+`~/OneDrive - UNSW/Documents/data_for_GitHub_repos/austraits.build/*processed pdfs/`
 (literal `*` in the folder name; quote the path), named `<dataset_id>.pdf` with
 `_SI` / `_tables` supplements. Check there before asking the user or searching
 the web, including for the full citations of studies a compilation's
@@ -795,7 +795,7 @@ equivalent terms -- never one study's own category wording (the Warwick_2017
 wood anatomy traits had all such synonyms stripped). When tagging terms in a new
 trait's first (coded) description half, reuse codes already in
 `~/GitHub/APD/data/published_classes.csv` first; only then search the ontology files
-in `~/Library/CloudStorage/OneDrive-UNSW/Documents/data_for_GitHub_repos/APD/ontologies`
+in `~/OneDrive - UNSW/Documents/data_for_GitHub_repos/APD/ontologies`
 (po.obo, pato.owl, to.obo, go.obo, chebi.obo, envo.owl, NCIT.owl, ...) -- check synonyms
 too ("cell membrane" is an exact synonym of GO:0005886 plasma membrane). Add each newly
 tagged code as a row in published_classes.csv (same columns, identifier order, CRLF) and

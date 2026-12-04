@@ -23,7 +23,7 @@ that the reconnaissance skill's own doc doesn't mention.
 
 **The PDFs are always in one of two places** -- look there before asking the
 user for the file or searching the web: `~/GitHub/austraits.build/export/pdfs/`
-or `~/Library/CloudStorage/OneDrive-UNSW/Documents/data_for_GitHub_repos/austraits.build/*processed pdfs/`
+or `~/OneDrive - UNSW/Documents/data_for_GitHub_repos/austraits.build/*processed pdfs/`
 (the folder name starts with a literal `*`, so quote the path). Files are named
 `<dataset_id>.pdf`, with supplements as `<dataset_id>_SI.pdf` /
 `<dataset_id>_tables.pdf`. The same PDF's reference list is where to get full

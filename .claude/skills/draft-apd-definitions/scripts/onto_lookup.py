@@ -1,6 +1,6 @@
 """onto_lookup.py TERMFILE OUT.tsv : exact (case-insensitive) label/synonym matches across local ontologies."""
 import re, sys, html
-O = '/Users/z3524079/Library/CloudStorage/OneDrive-UNSW/Documents/data_for_GitHub_repos/APD/ontologies/'
+O = '/Users/z3524079/OneDrive - UNSW/Documents/data_for_GitHub_repos/APD/ontologies/'
 terms = {l.strip().lower() for l in open(sys.argv[1]) if l.strip()}
 out = open(sys.argv[2], 'w')
 def emit(src, iri, label, how, defn):

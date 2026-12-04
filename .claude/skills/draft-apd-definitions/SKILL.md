@@ -20,7 +20,7 @@ Do not tell the user the trait "needs to go to APD" -- they decide when traits a
 | Existing definitions (the style to copy) | `git show origin/develop:config/traits.yml` |
 | APD vocabulary for keywords / characteristic_measured | `~/GitHub/APD/data/published_classes.csv`, `APD_glossary.csv` |
 | APD trait hierarchy (trait_group chains) | `~/GitHub/APD/data/APD_trait_hierarchy.csv` |
-| Local ontologies (PO, TO, PATO, FLOPO, GO, CHEBI, NCIT, ENVO, EnvThes, ECSO, BSPO) | `~/Library/CloudStorage/OneDrive-UNSW/Documents/data_for_GitHub_repos/APD/ontologies/` |
+| Local ontologies (PO, TO, PATO, FLOPO, GO, CHEBI, NCIT, ENVO, EnvThes, ECSO, BSPO) | `~/OneDrive - UNSW/Documents/data_for_GitHub_repos/APD/ontologies/` |
 | Helper scripts (copies in `scripts/` here) | `~/GitHub/new_traits_review/` |
 
 Before drafting, find the trait's closest siblings in develop (`leaf_length` for
