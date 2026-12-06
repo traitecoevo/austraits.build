@@ -35,6 +35,36 @@ trait_groups <- readr::read_csv(file.path(path_APD_data, "APD_trait_hierarchy.cs
   dplyr::mutate(trait_group = stringr::str_replace_all(hierarchy, " \\<", ";")) %>%
   dplyr::select(-hierarchy)
 
+# A trait can sit in several trait groups (`plant_growth_form` is a whole plant
+# phenotype, whole plant morphology and stem morphology trait). Join on the whole
+# `trait_groupings` string and those traits match no row, so they silently lost
+# their `trait_group` (147 traits in APD 3.0.0). Instead, look up each group's
+# chain (most specific first) and combine them, keeping each term at its last
+# position: an ancestor shared by several groups is listed once, after all of
+# its descendants. A listed group that is already an ancestor of another listed
+# group (`plant_spinescence`: leaf shape trait and plant structure morphology
+# trait) is dropped, so its chain is not split.
+combine_trait_groups <- function(trait_groupings) {
+  purrr::map_chr(trait_groupings, function(groupings) {
+    if (is.na(groupings)) {
+      return(NA_character_)
+    }
+    groups <- stringr::str_trim(stringr::str_split(groupings, ";")[[1]])
+    chains <- trait_groups$trait_group[match(groups, trait_groups$trait_groupings)]
+    if (anyNA(chains)) {
+      stop("Trait group not in APD_trait_hierarchy.csv: ",
+           paste(groups[is.na(chains)], collapse = ", "))
+    }
+    chains <- stringr::str_split(chains, ";") %>% purrr::map(stringr::str_trim)
+    # A group listed alongside one of its own descendants adds nothing: drop it
+    redundant <- purrr::map_lgl(seq_along(groups), function(i) {
+      any(purrr::map_lgl(chains[-i], ~ groups[i] %in% .x))
+    })
+    terms <- unlist(chains[!redundant])
+    paste(rev(unique(rev(terms))), collapse = "; ")
+  })
+}
+
 APD <- 
   read_csv(file.path(path_APD, "APD_traits.csv"), show_col_types = FALSE) %>%
   mutate(
@@ -53,7 +83,7 @@ APD <-
     across(c(structure_measured, characteristic_measured, keywords, trait_groupings),
            ~ stringr::str_replace_all(.x, " \\[[:graph:]+\\]", ""))
   ) %>%
-  dplyr::left_join(trait_groups, by = "trait_groupings") %>%
+  dplyr::mutate(trait_group = combine_trait_groups(trait_groupings)) %>%
   select(trait,
          label,
          description,
