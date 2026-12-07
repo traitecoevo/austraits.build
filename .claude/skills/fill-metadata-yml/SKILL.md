@@ -85,6 +85,12 @@ the web, including for the full citations of studies a compilation's
   said explicitly and more than one reference exists) -- typically the main
   paper the dataset is drawn from, or the most recent/complete one when a
   paper supersedes an earlier thesis.
+  **A published paper always outranks a thesis** as primary reference and
+  dataset id, unless the user says otherwise. That holds even when the data
+  come from an unpublished thesis chapter and the paper is another chapter of
+  the same PhD that only shares the study system. The thesis becomes a
+  secondary reference (Reynolds_2022: chapter 5 ITS2 data under the Diversity
+  and Distributions paper, thesis Reynolds_2019 secondary).
 - Every other reference becomes `secondary_01:`, `secondary_02:`, ... in
   `data.csv` row-count order (whichever reference the most rows in the
   dataset actually cite gets the lower number) when the user hasn't said
@@ -759,6 +765,12 @@ For each `traits:` entry, fill:
   "potential pollinators"). Don't follow a same-lab precedent over the
   contributors' own wording, and don't split one survey across the two
   traits by visitor group (DrewSmythe_2023).
+- **A protocol that differs from precedent is not a reason to leave a value
+  unmapped.** Standing-crop nectar in open flowers is still
+  `flower_nectar_volume`, although earlier datasets bagged flowers to measure
+  production; say "standing crop in unbagged flowers" in `methods:`. Ask only
+  when the concept itself doesn't fit the trait (Popic_2016: "That doesn't
+  mean you shouldn't map them!").
 - **Reproductive output from manipulations is not a trait (Scaccabarozzi_2018,
   2020, 2025).** Map fruit set, fruit initiation, seed set, seeds per fruit
   and seed mass per fruit only for unmanipulated, open-pollinated plants. Keep
@@ -766,8 +778,12 @@ For each `traits:` entry, fill:
   emasculation or anther manipulation in data.csv, and drop them in
   `custom_R_code` (e.g. `dplyr::filter(!(trait == "fruit_set_proportion" &
   dplyr::coalesce(pollination_treatment, "") != ""))`). Use them only to
-  score `breeding_system`, or `pollination_vector_*: autonomous`, quoting
-  the results in that trait's `methods:`. A `pollination treatment` context
+  score `breeding_system`, quoting the results in its `methods:`. Seed set
+  in flowers bagged against all visitors is `autogamy`, in the same
+  `breeding_system` value as the authors' conclusion (`autogamy
+  self-compatible`). Never record it as `pollination_vector_*: autonomous`,
+  because a vector trait with no pollinator would mislead a meta-analysis
+  (Popic_2016). A `pollination treatment` context
   is then usually unused and can be dropped. Older datasets (Lopresti_2023,
   Lopresti_2023_2, Freestone_2026, Ladd_2023, Reiter_2025, EakinBusher_2016)
   still map treatment outcomes; change them only when the user asks.

@@ -666,14 +666,21 @@ n_records <- data_study$traits %>%
 n_records %>%
   my_kable_styling()
 ```
-  
-This includes the first records in AusTraits for some trait by taxon combinations - thanks for helping to gap-fill our knowledge about Australian plants.
 
-```{r, results='asis'}
-dataset_new_taxa_trait_combinations(database = austraits, dataset = dataset_id) |>
+```{r new_combinations, results='asis'}
+new_combinations <-
+  dataset_new_taxa_trait_combinations(database = austraits, dataset = dataset_id) |>
   arrange(trait_name) |>
-  select(-dataset_id) |>
-  my_kable_styling()
+  select(-dataset_id)
+
+if (nrow(new_combinations) > 0) {
+  writeLines("This includes the first records in AusTraits for some trait by taxon combinations - thanks for helping to gap-fill our knowledge about Australian plants.\n")
+  new_combinations |>
+    my_kable_styling() |>
+    writeLines()
+} else {
+  writeLines("None of the trait by taxon combinations in this dataset are new to AusTraits (counting accepted species and infraspecific taxa only).")
+}
 ```
 
 ```{r, results='asis'}
