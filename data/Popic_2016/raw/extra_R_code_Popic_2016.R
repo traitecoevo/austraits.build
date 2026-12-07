@@ -28,7 +28,9 @@
 # (transcribed from the PDF), pivoted to one row per location x collection_date x
 # time_of_day x visitor_exclusion, with Plant holding the taxon name. Each trait
 # column has a companion _SE and _n column where the paper gives them. Rows of
-# trait_data.csv with no value (figure-only numbers) are left out.
+# trait_data.csv with no value (figure-only numbers) are left out. The Fig. 2
+# nectar volumes and sugar contents (°Brix) in trait_data.csv come from the
+# authors' spreadsheet raw/Popic et al 2016 Fig 2.xlsx.
 #
 # Run from the repo root: Rscript data/Popic_2016/raw/extra_R_code_Popic_2016.R
 
@@ -90,7 +92,7 @@ trait_cols <- unlist(lapply(trait_order, function(t) intersect(paste0(t, c("", "
 paper <- paper |>
   select(Plant, location_name, collection_date, time_of_day, visitor_exclusion, all_of(trait_cols))
 
-stopifnot(nrow(paper) == 9)
+stopifnot(nrow(paper) == 11)
 
 out <- bind_rows(out, paper) |>
   relocate(collection_date, time_of_day, visitor_exclusion, .after = location_name)

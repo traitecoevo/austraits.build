@@ -33,7 +33,8 @@ dataset:
       dplyr::mutate(
         location_name = paste("Kondinin site", collection_site_code),
         visitor_value = insect_identification_as_recorded
-      )
+      ) |>
+      generate_observation_numbers(location_name, plant_taxon, visitor_value)
   '
   collection_date: 2017-09
   taxon_name: plant_taxon
@@ -51,34 +52,34 @@ dataset:
     region is dominated by eucalypt woodlands (Hopper & Gioia 2004). One common woodland
     type is the York gum-jam woodlands, which are dominated by Eucalyptus loxophleba
     subsp. loxophleba (York gum) and Acacia acuminata (jam). The understories in these
-    woodlands are a mosaic of shrubs, perennial grasses, and annual and perennial exotic
-    and native forbs. The annual wildflower understory in this system (comprised primarily
-    of Asteraceae species) contribute to the southwest Australian Floristic Regions'
-    biodiversity hotspot (Myers et al. 2000). In this study region, we selected three
-    York gum woodland remnants supporting native annual and exotic wildflower communities
-    that were adjacent to canola (Brassica napus) fields in bloom (Appendix Figure 5.1).
-    ^p In each site, four plots were established at varying distances from the canola
-    crop field, 1) located in the canola field, 2) located on the highly invaded agricultural
-    edge (1 – 5m from the canola crops), 3) in the remnant edge (5 – 150 m from the
-    canola field), and 4) in the remnant core (>200m from the canola field). [...] Each
-    15 x 15 m plot was positioned in a location with blooming canola crops or wildflowers,
-    to ensure the presence of pollinating insects. [...] ^p Flower visitors were collected
-    from each site at three different times throughout the field flowering season.
-    We sampled only on sunny or partially cloudy, still days in 20-minute time periods
-    between 10 am and 3 pm (peak insect activity times). Pollinators were caught only
-    if they landed on a flower and were deemed to be likely pollinators (making contact
-    with the plant's reproductive organs). To collect insects, we placed a sealable
-    plastic bag over the plant which the pollinating insect was visiting, then enclosed
-    the bag with the pollinator inside in order to capture not only the pollinating
-    insect, but also to capture all the pollen grains present on the pollinator's body
-    at the time of collection. ^p Pollen was collected from the pollinators' body within
-    two days of sampling. Each insect was placed in a separate microcentrifuge tube
-    containing water and liquid dish soap (2g/L of dish soap) and then vortexed until
-    no pollen remained on the bees. We centrifuged the microcentrifuge tubes until a
-    pollen pellet had formed at the bottom of the tube. The liquid was then removed
-    from the tube via a micropipette, and the pollen pellet was then transferred to
-    a fresh tube containing 200µL of 100% ethanol. This pollen/ethanol solution was
-    used for pollen DNA extraction.
+    woodlands are a mosaic of shrubs, perennial grasses, and annual and perennial
+    exotic and native forbs. The annual wildflower understory in this system (comprised
+    primarily of Asteraceae species) contribute to the southwest Australian Floristic
+    Regions' biodiversity hotspot (Myers et al. 2000). In this study region, we selected
+    three York gum woodland remnants supporting native annual and exotic wildflower
+    communities that were adjacent to canola (Brassica napus) fields in bloom (Appendix
+    Figure 5.1). ^p In each site, four plots were established at varying distances
+    from the canola crop field, 1) located in the canola field, 2) located on the
+    highly invaded agricultural edge (1 – 5m from the canola crops), 3) in the remnant
+    edge (5 – 150 m from the canola field), and 4) in the remnant core (>200m from
+    the canola field). [...] Each 15 x 15 m plot was positioned in a location with
+    blooming canola crops or wildflowers, to ensure the presence of pollinating insects.
+    [...] ^p Flower visitors were collected from each site at three different times
+    throughout the field flowering season. We sampled only on sunny or partially cloudy,
+    still days in 20-minute time periods between 10 am and 3 pm (peak insect activity
+    times). Pollinators were caught only if they landed on a flower and were deemed
+    to be likely pollinators (making contact with the plant's reproductive organs).
+    To collect insects, we placed a sealable plastic bag over the plant which the
+    pollinating insect was visiting, then enclosed the bag with the pollinator inside
+    in order to capture not only the pollinating insect, but also to capture all the
+    pollen grains present on the pollinator's body at the time of collection. ^p Pollen
+    was collected from the pollinators' body within two days of sampling. Each insect
+    was placed in a separate microcentrifuge tube containing water and liquid dish
+    soap (2g/L of dish soap) and then vortexed until no pollen remained on the bees.
+    We centrifuged the microcentrifuge tubes until a pollen pellet had formed at the
+    bottom of the tube. The liquid was then removed from the tube via a micropipette,
+    and the pollen pellet was then transferred to a fresh tube containing 200µL of
+    100% ethanol. This pollen/ethanol solution was used for pollen DNA extraction.
   original_file: Reynolds_AusTraits_ITS2_Thesis_Chapter5.csv
   notes: The thesis describes three study sites; the authors' file has records from
     two of them (S1, S2).
@@ -92,23 +93,26 @@ locations:
     longitude (deg): 118.3856
     description: woodland remnant and adjacent canola field
     vegetation: York gum (Eucalyptus loxophleba subsp. loxophleba) and jam (Acacia
-      acuminata) woodland remnant with an understorey of shrubs, perennial grasses and
-      annual and perennial exotic and native forbs, adjacent to a canola (Brassica napus)
-      field
+      acuminata) woodland remnant with an understorey of shrubs, perennial grasses
+      and annual and perennial exotic and native forbs, adjacent to a canola (Brassica
+      napus) field
     state: WA
   Kondinin site S2:
     latitude (deg): -32.3917
     longitude (deg): 118.3852
     description: woodland remnant and adjacent canola field
     vegetation: York gum (Eucalyptus loxophleba subsp. loxophleba) and jam (Acacia
-      acuminata) woodland remnant with an understorey of shrubs, perennial grasses and
-      annual and perennial exotic and native forbs, adjacent to a canola (Brassica napus)
-      field
+      acuminata) woodland remnant with an understorey of shrubs, perennial grasses
+      and annual and perennial exotic and native forbs, adjacent to a canola (Brassica
+      napus) field
     state: WA
 contexts:
 - context_property: flower visitor taxon name
   category: entity_context
   var_in: insect_identification_as_recorded
+- context_property: replicate observations
+  category: temporal_context
+  var_in: observation_number
 - context_property: insect capture habitat
   category: entity_context
   var_in: habitat
@@ -135,26 +139,26 @@ traits:
   methods: We isolated the pollen from insect samples in October 2017 using the Macherey-Nagel
     NucleoSpin Food Kit [...]. We used the method by Bell et al. (2017), which was
     originally an adapted strategy from Sickel et al. (2015), using a dual-indexing
-    pollen DNA metabarcoding protocol with ITS2 and rbcL genome DNA metabarcoding markers.
-    [...] ITS2 primers were angiosperm specific ITS-S2F and ITS4R used in Sickel et
-    al. (2015) and Bell et al. (2017) [...]. The pooled mixture was purified using
-    AMPure XP magnetic beads (Beckman Coulter, Danvers, Massachusetts, USA) and then
-    sequenced using Illumina MiSeq Instruments (Illumina, San Diego, California, USA)
-    for 300bp paired end reads at the Australian Genome Research Facility (AGRF) at
-    the University of Queensland. ^p We used a modified version of the bioinformatics
+    pollen DNA metabarcoding protocol with ITS2 and rbcL genome DNA metabarcoding
+    markers. [...] ITS2 primers were angiosperm specific ITS-S2F and ITS4R used in
+    Sickel et al. (2015) and Bell et al. (2017) [...]. The pooled mixture was purified
+    using AMPure XP magnetic beads (Beckman Coulter, Danvers, Massachusetts, USA)
+    and then sequenced using Illumina MiSeq Instruments (Illumina, San Diego, California,
+    USA) for 300bp paired end reads at the Australian Genome Research Facility (AGRF)
+    at the University of Queensland. ^p We used a modified version of the bioinformatics
     pipeline DADA2 for pollen species identification (Callahan et al. 2016). [...]
     For taxonomic classifications of ITS2 and rbcL, we created and used a newly collated
-    reference database from all known plant sequences from BLAST nucleotide as of September
-    2018 (NCBI Resource Coordinators 2017). ^p Using our isolation and PCR negative
-    samples, we set threshold values to remove unwanted sequences that may have occurred
-    due to contamination. As noted by Bell et al. (2017), this may have inadvertently
-    removed rare pollen sequences from our samples but was deemed preferable to including
-    sequences that were not truly present in insect pollen loads. [...] For ease of
-    analysis and interpretation, we only created webs and based analyses off of the
-    outputs from ITS2 classifications, because this marker has a greater representation
-    across the taxonomy database and a higher taxonomic resolution (Bell et al. 2017).
-    ^p Each record is a plant taxon detected by ITS2 in the pollen load of one captured
-    insect; the value is that insect.
+    reference database from all known plant sequences from BLAST nucleotide as of
+    September 2018 (NCBI Resource Coordinators 2017). ^p Using our isolation and PCR
+    negative samples, we set threshold values to remove unwanted sequences that may
+    have occurred due to contamination. As noted by Bell et al. (2017), this may have
+    inadvertently removed rare pollen sequences from our samples but was deemed preferable
+    to including sequences that were not truly present in insect pollen loads. [...]
+    For ease of analysis and interpretation, we only created webs and based analyses
+    off of the outputs from ITS2 classifications, because this marker has a greater
+    representation across the taxonomy database and a higher taxonomic resolution
+    (Bell et al. 2017). ^p Each record is a plant taxon detected by ITS2 in the pollen
+    load of one captured insect; the value is that insect.
 substitutions:
 - trait_name: pollination_vector_possible
   find: Apis mellifera
@@ -195,7 +199,42 @@ substitutions:
 - trait_name: pollination_vector_possible
   find: Musca
   replace: fly
-taxonomic_updates: .na
+taxonomic_updates:
+- find: Brachyscome
+  replace: Brachyscome sp. [Brachyscome; Reynolds_2019]
+  reason: Exact match of the first word of the taxon name to an APC-accepted genus
+    (APC/APNI version 2026-11-15)
+  taxonomic_resolution: genus
+- find: Brassica
+  replace: Brassica sp. [Brassica; Reynolds_2019]
+  reason: Exact match of the first word of the taxon name to an APC-accepted genus
+    (APC/APNI version 2026-11-15)
+  taxonomic_resolution: genus
+- find: Eucalyptus
+  replace: Eucalyptus sp. [Eucalyptus; Reynolds_2019]
+  reason: Exact match of the first word of the taxon name to an APC-accepted genus
+    (APC/APNI version 2026-11-15)
+  taxonomic_resolution: genus
+- find: Medicago
+  replace: Medicago sp. [Medicago; Reynolds_2019]
+  reason: Exact match of the first word of the taxon name to an APC-accepted genus
+    (APC/APNI version 2026-11-15)
+  taxonomic_resolution: genus
+- find: Melaleuca
+  replace: Melaleuca sp. [Melaleuca; Reynolds_2019]
+  reason: Exact match of the first word of the taxon name to an APC-accepted genus
+    (APC/APNI version 2026-11-15)
+  taxonomic_resolution: genus
+- find: Ornithopus isthmocarpus
+  replace: Ornithopus sp. [Ornithopus isthmocarpus; Reynolds_2019]
+  reason: Exact match of the first word of the taxon name to an APC-accepted genus
+    (APC/APNI version 2026-11-15)
+  taxonomic_resolution: genus
+- find: Solanum pimpinellifolium
+  replace: Solanum sp. [Solanum pimpinellifolium; Reynolds_2019]
+  reason: Exact match of the first word of the taxon name to an APC-accepted genus
+    (APC/APNI version 2026-11-15)
+  taxonomic_resolution: genus
 exclude_observations:
 - variable: taxon_name
   find: Asparagales, Asteraceae, Myrtaceae, Proteaceae
