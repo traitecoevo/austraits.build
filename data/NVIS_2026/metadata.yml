@@ -1,0 +1,162 @@
+source:
+  dataset:
+    key: NVIS_2026
+    bibtype: Unpublished
+    year: 2026
+    author: Wenk, Elizabeth
+    title: 'Unpublished data: National Vegetation Information System (NVIS) growth
+      forms for all Australian plant taxa, scored from AusTraits data, University of
+      New South Wales, Australia'
+  secondary:
+  - key: NCST_2024
+    bibtype: Book
+    year: 2024
+    author: National Committee on Soil and Terrain
+    title: Australian soil and land survey field handbook
+    edition: 4th
+    publisher: CSIRO Publishing
+    place: Melbourne
+    doi: 10.1071/9781486317677
+contributors:
+  data_collectors:
+  - last_name: Wenk
+    given_name: Elizabeth
+    ORCID: 0000-0001-5640-5910
+    affiliation: Evolution & Ecology Research Centre, School of Biological, Earth,
+      and Environmental Sciences, UNSW Sydney, Australia
+  dataset_curators: Elizabeth Wenk
+dataset:
+  data_is_long_format: no
+  custom_R_code: .na
+  collection_date: '2026'
+  taxon_name: taxon_name
+  description: To assign every taxon in the Australian Plant Census to a National
+    Vegetation Information System (NVIS) growth form, using the plant growth form and
+    related trait data compiled in AusTraits.
+  basis_of_record: literature
+  life_stage: adult
+  sampling_strategy: All APC-accepted taxa are scored, including naturalised taxa and
+    forms. ^p The rules are applied in order; a taxon takes the first growth form whose
+    rule it meets. n_ columns are the number of datasets reporting a value for the taxon
+    (rare or occasional values excluded). For eucalypts in EUCLID (CPBR_2026) and Acacia
+    in WATTLE (WATTLE_2026), only that source's records are counted. ^p Not included
+    (no data in AusTraits; would be based on the NSL taxon list), bryophyte (B), lichen
+    (N), lower plant (O).
+  original_file: NVIS_growthforms_APC_taxa_202611.csv, created by the script
+    NVIS_AusTraits_growth_form_mapping_202610.qmd (both in the raw folder).
+  notes: AusTraits_growth_form_1 to AusTraits_growth_form_3 are added to data.csv
+    by raw/extra_R_code_NVIS_2026.R, which splits AusTraits_growth_forms (the
+    plant growth form values reported for a taxon, with the number of datasets reporting
+    each) into one value per column. The most common value corresponding to the first
+    NVIS growth form is moved to the front, so both traits list the same growth form
+    first; a fourth or later value is not mapped. NVIS_growthform_1_basis (what the
+    first NVIS growth form was matched on) and mean_plant_height_m are not mapped.
+identifiers: .na
+locations: .na
+contexts:
+- context_property: growth form rank
+  category: method_context
+  var_in: method_context
+  values:
+  - value: primary
+    description: main growth form of the taxon.
+  - value: secondary
+    description: second growth form of the taxon.
+  - value: tertiary
+    description: third growth form of the taxon.
+traits:
+- var_in: NVIS_growthform_1
+  unit_in: .na
+  trait_name: growth_form_NVIS
+  entity_type: species
+  value_type: mode
+  basis_of_value: expert_score
+  replicates: .na
+  method_context: primary
+  methods: The rules are applied in order; a taxon takes the first growth form whose
+    rule it meets. ^p The first NVIS growth form assigned to the taxon.
+- var_in: NVIS_growthform_2
+  unit_in: .na
+  trait_name: growth_form_NVIS
+  entity_type: species
+  value_type: mode
+  basis_of_value: expert_score
+  replicates: .na
+  method_context: secondary
+  methods: A second growth form (NVIS_growthform_2) is given whenever a taxon's records
+    map to a second NVIS growth form, the next most commonly recorded of tree, mallee,
+    shrub, forb and vine, unless the first form is recorded at least four times as
+    often. ^p Heath shrubs are also scored as shrub (second form). ^p Aquatic plants
+    take their own growth form first and aquatic second (aquatic first only when there
+    is no other growth form).
+- var_in: AusTraits_growth_form_1
+  unit_in: .na
+  trait_name: plant_growth_form
+  entity_type: species
+  value_type: mode
+  basis_of_value: expert_score
+  replicates: .na
+  method_context: primary
+  methods: Growth form values are counted per taxon (number of datasets reporting each
+    value). ^p Values qualified as rare or occasional (commonness qualifier context,
+    e.g. "tree or rarely a shrub") are dropped before counting. ^p The plant growth
+    form value corresponding to the first NVIS growth form, or else the value reported
+    by the most AusTraits datasets.
+- var_in: AusTraits_growth_form_2
+  unit_in: .na
+  trait_name: plant_growth_form
+  entity_type: species
+  value_type: mode
+  basis_of_value: expert_score
+  replicates: .na
+  method_context: secondary
+  methods: Growth form values are counted per taxon (number of datasets reporting each
+    value). ^p Values qualified as rare or occasional (commonness qualifier context,
+    e.g. "tree or rarely a shrub") are dropped before counting. ^p The second plant
+    growth form value, in order of the number of AusTraits datasets reporting it.
+- var_in: AusTraits_growth_form_3
+  unit_in: .na
+  trait_name: plant_growth_form
+  entity_type: species
+  value_type: mode
+  basis_of_value: expert_score
+  replicates: .na
+  method_context: tertiary
+  methods: Growth form values are counted per taxon (number of datasets reporting each
+    value). ^p Values qualified as rare or occasional (commonness qualifier context,
+    e.g. "tree or rarely a shrub") are dropped before counting. ^p The third plant growth
+    form value, in order of the number of AusTraits datasets reporting it.
+substitutions:
+- trait_name: growth_form_NVIS
+  find: tree mallee
+  replace: tree_mallee
+- trait_name: growth_form_NVIS
+  find: mallee shrub
+  replace: mallee_shrub
+- trait_name: growth_form_NVIS
+  find: heath shrub
+  replace: heath_shrub
+- trait_name: growth_form_NVIS
+  find: chenopod shrub
+  replace: chenopod_shrub
+- trait_name: growth_form_NVIS
+  find: samphire shrub
+  replace: samphire_shrub
+- trait_name: growth_form_NVIS
+  find: tussock grass
+  replace: tussock_grass
+- trait_name: growth_form_NVIS
+  find: hummock grass
+  replace: hummock_grass
+- trait_name: growth_form_NVIS
+  find: other_grasses_spreading
+  replace: other_grass
+- trait_name: growth_form_NVIS
+  find: grass-tree
+  replace: grass_tree
+- trait_name: growth_form_NVIS
+  find: tree-fern
+  replace: tree_fern
+taxonomic_updates: .na
+exclude_observations: .na
+questions: .na

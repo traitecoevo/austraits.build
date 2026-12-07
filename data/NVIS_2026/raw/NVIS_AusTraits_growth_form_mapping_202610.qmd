@@ -1,0 +1,571 @@
+---
+title: "NVIS growth form script"
+author: "Elizabeth Wenk"
+format: html
+toc: true
+toc-depth: 4
+editor: visual
+embed-resources: true
+editor_options:
+  chunk_output_type: console
+---
+
+## Changes from the 2026-08 version
+
+**Rule changes agreed with colleagues (2026-12-02):**
+
+- Two woody growth forms: EUCLID, WATTLE and Flora of Australia (the ABRS_2026 datasets) take precedence over the other floras. EUCLID and WATTLE already did for every taxon they record; FoA now does for the growth form of any taxon whose records give two or more woody forms (tree, mallee, shrub). `growth_form_authority` reads "FoA" for these.
+- "Shrub or tree" in EUCLID, WATTLE or FoA: the form listed first is decided by the median herbarium height (AVH_2026, the larger value where a specimen has a range): over 4 m tree first, otherwise shrub first. The other form is second. (Agreed with the NVIS team 2026-12-07: a 4 m cut-off matches the NVIS_TERRAv0 scoring best; 2 m, from the NVIS tree definition, was tested first.)
+- A form these sources qualify as usual goes first ("spreading shrub or mostly erect tree" is tree, shrub). "Tree or shrub" (tree listed first, in any dataset) is tree first, shrub second, even with equal counts; most records read "shrub or tree", so shrub listed first is not used.
+- Values qualified as rare or occasional are still ignored (see `rare_terms`).
+- Subshrubs count as forbs, not shrubs.
+- Herbaceous species of the chenopod and samphire genera are still chenopod or samphire shrubs. Samphire genera are *Batis*, *Suaeda* and *Tecticornia*. Chenopod shrubs are listed by genus, not family (Chenopodiaceae will expand to include taxa that should not be in this group): *Malacocera*, *Eriochiton*, *Roycea*, *Bassia*, *Osteocarpum*, *Einadia*, *Didymanthus*, *Salicornia*, *Atriplex*, *Sclerolaena*, *Dysphania*, *Salsola*, *Chenopodium*, *Maireana*, *Eremophea*, *Monolepis*, *Threlkeldia*, *Rhagodia*, *Neobassia*, *Enchylaena*, *Dissocarpus*, *Beta*, *Scleroblitum*. *Wilsonia* is no longer in the chenopod list (it is a normal shrub). The non-Chenopodiaceae genera of the NVIS chenopod list (*Nitraria*, *Frankenia*, *Lawrencia*, *Trianthema*) still need at least as many woody as herb records.
+- All annual grasses are tussock grasses (tufted). A grass with rhizome or stolon records (stem growth habit stoloniferous, rhizomatous, creeping or mat-forming; storage organ rhizome; clonal spread by rhizomes or stolons) and no tussock record is `other_grasses_spreading` (matched to NVIS other grass).
+- Aquatic plants take their own growth form first and aquatic second (aquatic first only when there is no other growth form).
+- Heath shrubs: the genus lists, heath habitat and leaf length rules are dropped. Heath shrubs are shrubs of Ericaceae, Myrtaceae, Fabaceae and Proteaceae 2 m or less (changed from under 2 m on 2026-12-07; until then all Ericaceae except trees were heath; for Ericaceae a missing height or leaf size counts as heath, for the other families it does not; median AVH height, or the mean height where there is no AVH height) with leaves under 225 mm2 (measured leaf area, or length x width x pi/4; the smaller of leaf and leaflet; each dataset's minimum and maximum averaged; Mokany_2015's calculated leaf areas are not used). Heath shrubs are also scored as shrub (second form).
+- Cyperaceae and Restionaceae, and the restio-like Anarthriaceae and Ecdeiocoleaceae (split from Restionaceae), are sedges without exception (the sedge rule now runs before the epiphyte rule).
+- Rushes (2026-12-07): the NVIS definition names Liliaceae in its old, broad sense, so rushes are now a list of genera (and family names) covering the former Liliaceae now in Alstroemeriaceae, Amaryllidaceae, Asparagaceae, Asphodelaceae, Colchicaceae and Dasypogonaceae, plus Iridaceae, Juncaceae, Typhaceae, Xyridaceae and *Lomandra*. Centrolepidaceae stays a rush from the earlier rules.
+- Not yet: deciding shrub or tree from AVH growth form records.
+
+- **Mallets (rule adopted to match NVIS_TERRAv0, open to change):** EUCLID describes 57 eucalypts as mallets (single-stemmed, without a lignotuber), and CPBR_2026 records these as mallee. NVIS_TERRAv0 scores most mallets as tree, but scores the smallest (*E. eremophila*, to 5 m; *E. nutans*, to 3 m) as tree mallee. To match this, the crosswalk counts a EUCLID mallet over 5 m tall (the height in EUCLID's habit sentence) as tree, and a mallet to 5 m as mallee. Mallets in other floras (e.g. FloraBase "(Mallett)") are not changed. A different rule (all mallets tree, or mallets as their own category) needs only `mallet_trees` changed.
+
+- All APC-accepted taxa are scored, including naturalised taxa and forms.
+- `basal_large` (large basal rosettes: *Doryanthes*, *Agave*, *Aloe*, *Yucca*) counts as shrub; cycads, *Xanthorrhoea* and *Pandanus* are still caught by their own rules first.
+- Growth form values are counted per taxon (number of datasets reporting each value) instead of searched for in the `range_*` strings, so the most common form wins: tree vs shrub, mallee vs tree, herb vs shrub, epiphyte vs terrestrial, aquatic vs terrestrial.
+- Values qualified as rare or occasional (`commonness qualifier` context, e.g. "tree or rarely a shrub") are dropped before counting.
+- A second growth form (`NVIS_growthform_2`) is given whenever a taxon's records map to a second NVIS growth form: the next most commonly recorded of tree, mallee, shrub, forb and vine, unless the first form is recorded at least four times as often. When two woody forms are equally common, the first is chosen as below. A tree / shrub tie is settled by stem form (`stem_branching_form`: multi-stemmed is shrub, single-stemmed and \> 2 m is tree), then by height (\> 6 m is tree), then by the form listed first more often (counted only in the ABRS_2026, NHNSW_2026, CPBR_2026, WATTLE_2026, AusGrass3_2026, WAH_2026_1 to WAH_2026_3, RBGV_2026, SAH_2026, NT_2026, WildNet_2026, ATRP_2026, Cooper_2004_2, Chinnock_2007_2, Brophy_2013, George_2002, Thompson_1989, Bean_1992, Wenk_2026 and Wenk_2025 datasets, which keep text order; older datasets sort values alphabetically). A tree / mallee tie is settled by the form listed first more often ("Tree or mallee" vs "Mallee or tree"). Text order needs `trait_value_term_order: input_order` in the build (`config/metadata.yml`).
+- Hemiepiphytes (strangler figs) are not epiphytes, and epiphytes whose most common woody form is tree are trees.
+- `NVIS_basis` records what each growth form was matched on (a family or genus, or the AusTraits records).
+- ABRS_2022 and ABRS_2023 are replaced by the ABRS_2026 datasets (same source, Flora of Australia online, re-extracted with text order and commonness qualifiers).
+- WildNet_2026 (Queensland WildNet), Newmann_2026 (WA orchid fact sheets), LucidFerns_2026 (tropical fern fact sheets) and WATTLE_2026 (Acacias of Australia) added.
+- EUCLID (CPBR_2026, eucalypts) and WATTLE (WATTLE_2026, *Acacia*) are taken as correct: for a taxon and trait they record, the records of all other datasets are dropped, so the counts (and the order the forms are listed in) are theirs alone. `growth_form_authority` names the source, and `NVIS_basis` reads "EUCLID only" or "WATTLE only" when the growth form comes from these records. For these taxa a tree / shrub tie goes to the form EUCLID or WATTLE lists first, before stem form and height are considered.
+- AusGrass3_2026 (Grasses of Australia) added.
+- RBGV_2022 and RBGV_2023 are replaced by RBGV_2026 (VicFlora), SAH_2022 and SAH_2023 by SAH_2026 (Flora of South Australia), and NTH_2022 and NTH_2023 by NT_2026 (FloraNT).
+- WAH_2022_1, WAH_2022_2, WAH_2023_1 and WAH_2023_2 are replaced by WAH_2026_1 to WAH_2026_4 (Florabase brief descriptions, key-based scientific descriptions, DELTA and prose descriptions, and Swan NRM weed notes).
+- ATRP_2020 is replaced by ATRP_2026 (Australian Tropical Rainforest Plants online, re-extracted from the species pages with text order and commonness qualifiers).
+- Cooper_2004_2 (Fruits of the Australian Tropical Rainforest), Chinnock_2007_2 (Eremophila and allied genera), Brophy_2013 (Melaleucas) and George_2002 (Verticordia) added.
+- Thompson_1989 (revision of *Leptospermum*) and Bean_1992 (*Leptospermum* in northern Australia and Malesia) added.
+- Wenk_2026 added: growth forms for the taxa the new flora extractions miss, re-scored from the original descriptions with all growth forms in text order.
+- Wenk_2022, Wenk_2023 and Wenk_2025 only give the plant growth form of taxa that no other dataset gives one (previously only Wenk_2022 was restricted); their substrate, stem growth habit and branching records always count.
+- NHNSW_2022 and NHNSW_2023 are replaced by NHNSW_2026 (PlantNET Flora of NSW, re-extracted with the ABRS_2026 parser), and CPBR_2002 by CPBR_2026 (EUCLID 2.0 eucalypt profiles, same parser).
+- Rule fixes:
+  - aquatic is truly aquatic plants only (floating or submerged records, or mostly aquatic records); woody plants, sedges and rushes are never aquatic, but grasses can be;
+  - seagrass added;
+  - the woody rules run before forb, so a single herb record no longer overrides shrub records;
+  - chenopod and samphire genera are chenopod / samphire shrub when shrub and subshrub records are at least as common as herb records (otherwise forb, with chenopod / samphire shrub as the second form); chenopod shrub covers all Chenopodiaceae outside the samphire genera, as in the NVIS definition, plus the other genera in the NVIS chenopod list;
+  - subshrub records count as shrub, not herb (reversed 2026-12-02: subshrubs are forbs);
+  - tussock grass now fires (any tussock record, or a tufted / caespitose stem habit), and is the default for grasses; other grass needs a stoloniferous, creeping or mat-forming record;
+  - hummock grass is *Triodia* and *Plectrachne* (spinifex) only;
+  - other grass is Poaceae only;
+  - Anarthriaceae and Ecdeiocoleaceae (restio-like) are sedge, and Centrolepidaceae is rush;
+  - sprawling plants are no longer vines;
+  - mallees take tree or shrub from their other records (tree mallee or mallee shrub), instead of an 8 m cut-off;
+  - (replaced 2026-12-02) heath shrub needs a heath habitat for all three genus lists, and a height of 2 m or less; a taxon is in a heath list when its current genus, or the genus of one of its APC synonyms in the same family, is listed (the lists predate many name changes); *Dracophyllum* and *Richea* are added to list 1.
+
+## load libraries
+
+```{r, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(APCalign)
+library(austraits)
+```
+
+### load APC
+
+```{r, message=FALSE, warning=FALSE}
+resources <- APCalign::load_taxonomic_resources(version = "2026-01-14")
+
+accepted_taxa <- resources$APC |>
+  dplyr::filter(taxonomic_status == "accepted") |>
+  dplyr::filter(taxon_rank %in% c("species", "subspecies", "variety", "form")) |>
+  dplyr::select(taxon_name = canonical_name, family, taxon_distribution, higher_classification, class, name_type) |>
+  mutate(genus = APCalign:::extract_genus(taxon_name = taxon_name))
+```
+
+### load trait data
+
+AusTraits build that includes the ABRS_2026 datasets (flora-extractions-2026 branch; `build.R` saves it to `export/data/curr/austraits.rds`). Add new flora extractions (e.g. EUCLID, WATTLE) to `flora_datasets` once they are in the build.
+
+```{r, message=FALSE, warning=FALSE}
+# set austraits_file before sourcing to use another build
+if (!exists("austraits_file"))
+  austraits_file <- "~/GitHub/austraits.build-flora-extractions/export/data/austraits_flora-extractions-2026_0c92ec32_2026-11-13.rds"
+austraits <- readRDS(austraits_file)
+
+flora_datasets <-
+  c("ABRS_AtoM_2026", "ABRS_NtoZ_2026", "ABRS_Asteraceae_2026", "ABRS_Fabaceae_2026",
+    "ABRS_Myrtaceae_2026", "ABRS_Proteaceae_2026", "WildNet_2026", "Newmann_2026", "LucidFerns_2026", "WATTLE_2026", "AusGrass3_2026",
+    "ATRP_2026", "Cooper_2004_2", "Chinnock_2007_2", "Brophy_2013", "George_2002", "Thompson_1989", "Bean_1992", "Wenk_2026", "NHNSW_2026",
+    "NT_2026", "RBGV_2026", "SAH_2026", "WAH_2026_1",
+    "WAH_2026_2", "WAH_2026_3", "WAH_2026_4", "McGlone_2015", "Maslin_2012",
+    "CPBR_2026", "SPRAT_2025", "GrassBase_2014", "Cooper_2004", "Cooper_2013",
+    "SPRAT_2025_2", "Metcalfe_2020_2", "Wenk_2022", "Wenk_2023", "Wenk_2025")
+
+# datasets that keep multiple values in text order (older datasets sort them alphabetically)
+ordered_datasets <- c(str_subset(flora_datasets, "^ABRS_.*_2026$"), "NHNSW_2026", "CPBR_2026", "WATTLE_2026", "AusGrass3_2026",
+                      "WAH_2026_1", "WAH_2026_2", "WAH_2026_3", "RBGV_2026", "SAH_2026", "NT_2026", "WildNet_2026",
+                      "ATRP_2026", "Cooper_2004_2", "Chinnock_2007_2", "Brophy_2013", "George_2002", "Thompson_1989", "Bean_1992",
+                      "Wenk_2026", "Wenk_2025")
+
+rare_terms <- c("rarely", "very rarely", "more rarely", "occasionally", "sometimes", "at least sometimes",
+                "less commonly", "less often", "sporadically", "infrequently", "seldom")
+
+# entity contexts flagging a value as rare or occasional
+rare_contexts <- austraits$contexts |>
+  filter(context_property == "commonness qualifier", value %in% rare_terms) |>
+  separate_longer_delim(link_vals, ", ") |>
+  select(dataset_id, entity_context_id = link_vals)
+
+# entity contexts flagging a value as the usual one ("spreading shrub or mostly erect tree")
+usual_terms <- c("usually", "mostly", "often", "normally", "commonly", "generally", "mainly", "predominantly")
+usual_contexts <- austraits$contexts |>
+  filter(context_property == "commonness qualifier", value %in% usual_terms) |>
+  separate_longer_delim(link_vals, ", ") |>
+  transmute(dataset_id, entity_context_id = link_vals, usual = TRUE)
+
+# one row per value; `first` marks the value listed first in a multi-value record
+gf_records <- austraits$traits |>
+  filter(dataset_id %in% flora_datasets,
+         trait_name %in% c("plant_growth_form", "plant_growth_substrate", "stem_growth_habit", "stem_branching_form",
+                           "life_history", "storage_organ", "clonal_spread_mechanism"))
+
+# EUCLID (CPBR_2026, eucalypts) and WATTLE (WATTLE_2026, Acacia) are taken as correct: for each taxon and trait
+# they record, the records of all other datasets are dropped
+authority_datasets <- c(CPBR_2026 = "EUCLID", WATTLE_2026 = "WATTLE")
+authority_records <- gf_records |>
+  filter(dataset_id %in% names(authority_datasets)) |>
+  distinct(taxon_name, trait_name, authority_dataset = dataset_id)
+
+# the source each taxon's plant growth form is taken from
+growth_form_authority <- authority_records |>
+  filter(trait_name == "plant_growth_form") |>
+  group_by(taxon_name) |>
+  summarise(growth_form_authority = paste(authority_datasets[authority_dataset], collapse = ", "), .groups = "drop")
+
+gf_records <- gf_records |>
+  left_join(authority_records |> distinct(taxon_name, trait_name) |> mutate(has_authority = TRUE),
+            by = c("taxon_name", "trait_name")) |>
+  filter(is.na(has_authority) | dataset_id %in% names(authority_datasets)) |>
+  select(-has_authority) |>
+  anti_join(rare_contexts, by = c("dataset_id", "entity_context_id"))
+
+# Wenk_2022, Wenk_2023 and Wenk_2025 (earlier compilations) only give the plant growth form of taxa that no other
+# dataset gives one (Wenk_2026 re-scores the taxa the new flora extractions miss); their other traits (substrate,
+# stem growth habit, branching) always count
+legacy_datasets <- c("Wenk_2022", "Wenk_2023", "Wenk_2025")
+growth_form_covered <- gf_records |>
+  filter(!dataset_id %in% legacy_datasets, trait_name == "plant_growth_form") |>
+  distinct(taxon_name) |>
+  pull(taxon_name)
+
+# EUCLID mallets (single-stemmed, without a lignotuber) are recorded as mallee in CPBR_2026; to match the
+# NVIS_TERRAv0 scoring, a mallet over 5 m tall (the height in EUCLID's habit sentence, "Mallet to 15 m tall") is a
+# tree, and a mallet to 5 m stays a mallee
+mallets <- read_csv("~/GitHub/austraits.build-data.scraping.scripts/data_extra/euclid_species_profiles.csv",
+                    show_col_types = FALSE, col_types = cols(.default = "c")) |>
+  filter(str_detect(description, "^\\s*Mallet")) |>
+  transmute(original_name = scientific_name,
+            mallet_height_m = as.numeric(str_match(description, "^[^.]*?to ([0-9.]+) m")[, 2]))
+mallet_trees <- mallets |> filter(mallet_height_m > 5) |> pull(original_name)
+
+gf_records <- gf_records |>
+  filter(!(dataset_id %in% legacy_datasets & trait_name == "plant_growth_form" & taxon_name %in% growth_form_covered))
+
+# FoA (the ABRS_2026 datasets) takes precedence, as EUCLID and WATTLE do, for the growth form of a taxon whose
+# records give two or more woody forms (tree, mallee, shrub)
+foa_datasets <- str_subset(flora_datasets, "^ABRS_.*_2026$")
+two_woody <- gf_records |>
+  filter(trait_name == "plant_growth_form") |>
+  separate_longer_delim(value, " ") |>
+  filter(value %in% c("tree", "mallee", "shrub")) |>
+  group_by(taxon_name) |>
+  filter(n_distinct(value) >= 2) |>
+  distinct(taxon_name) |>
+  pull(taxon_name)
+foa_precedence <- gf_records |>
+  filter(dataset_id %in% foa_datasets, trait_name == "plant_growth_form", taxon_name %in% two_woody,
+         !taxon_name %in% growth_form_authority$taxon_name) |>
+  distinct(taxon_name) |>
+  pull(taxon_name)
+gf_records <- gf_records |>
+  filter(!(trait_name == "plant_growth_form" & taxon_name %in% foa_precedence & !dataset_id %in% foa_datasets))
+growth_form_authority <- bind_rows(growth_form_authority,
+                                   tibble(taxon_name = foa_precedence, growth_form_authority = "FoA"))
+
+gf_records <- gf_records |>
+  left_join(usual_contexts, by = c("dataset_id", "entity_context_id")) |>
+  mutate(usual = replace_na(usual, FALSE),
+         # "tree or shrub" vs "shrub or tree" within one record
+         tree_before_shrub = trait_name == "plant_growth_form" & str_detect(value, "\\btree\\b.*\\bshrub\\b"),
+         shrub_before_tree = trait_name == "plant_growth_form" & str_detect(value, "\\bshrub\\b.*\\btree\\b"),
+         first_value = word(value, 1)) |>
+  separate_longer_delim(value, " ") |>
+  mutate(first = value == first_value & dataset_id %in% ordered_datasets,
+         value = if_else(dataset_id == "CPBR_2026" & trait_name == "plant_growth_form" &
+                           original_name %in% mallet_trees & value == "mallee", "tree", value))
+
+# number of datasets reporting each value (and listing it first) for each taxon
+gf_counts <- gf_records |>
+  group_by(taxon_name, value) |>
+  summarise(n = n_distinct(dataset_id), n_first = n_distinct(dataset_id[first]), n_usual = n_distinct(dataset_id[usual]),
+            n_tree_before_shrub = n_distinct(dataset_id[tree_before_shrub]),
+            n_shrub_before_tree = n_distinct(dataset_id[shrub_before_tree]), .groups = "drop")
+
+taxa_counts <- gf_counts |>
+  group_by(taxon_name) |>
+  summarise(
+    n_tree        = sum(n[value == "tree"]),
+    n_mallee      = sum(n[value == "mallee"]),
+    n_shrub       = sum(n[value %in% c("shrub", "basal_large")]),
+    n_subshrub    = sum(n[value == "subshrub"]),
+    # subshrubs count as forbs
+    n_herb        = sum(n[value %in% c("herb", "geophyte", "subshrub")]),
+    n_climber     = sum(n[str_detect(value, "^climber")]),
+    n_palmoid     = sum(n[value == "palmoid"]),
+    n_tussock     = sum(n[value %in% c("tussock", "tufted", "caespitose")]),
+    n_hummock     = sum(n[value == "hummock"]),
+    # spreading by rhizomes or stolons (stem_growth_habit, storage_organ, clonal_spread_mechanism)
+    n_spreading   = sum(n[value %in% c("stoloniferous", "rhizomatous", "creeping", "mat-forming", "rhizome",
+                                       "rhizome_woody", "rhizome_fleshy", "stolon")]),
+    n_annual      = sum(n[value %in% c("annual", "ephemeral")]),
+    n_perennial   = sum(n[value %in% c("perennial", "short_lived_perennial")]),
+    n_aquatic     = sum(n[value %in% c("aquatic", "aquatic_floating", "aquatic_rooted", "marine")]),
+    n_terrestrial = sum(n[value == "terrestrial"]),
+    n_semiaquatic = sum(n[value == "semiaquatic"]),
+    n_epiphyte    = sum(n[value == "epiphyte"]),
+    n_submerged   = sum(n[value %in% c("aquatic_floating", "floating", "submerged")]),
+    n_single_stem = sum(n[value == "single_basal_stem"]),
+    n_multi_stem  = sum(n[value %in% c("multi-stemmed", "many-stemmed", "few-stemmed",
+                                       "multiple_basal_stems", "multiple_near_basal_stems")]),
+    n_first_tree  = sum(n_first[value == "tree"]),
+    n_first_shrub = sum(n_first[value == "shrub"]),
+    n_first_mallee = sum(n_first[value == "mallee"]),
+    n_usual_tree  = sum(n_usual[value == "tree"]),
+    n_usual_shrub = sum(n_usual[value == "shrub"]),
+    n_tree_before_shrub = max(c(0, n_tree_before_shrub)),
+    n_shrub_before_tree = max(c(0, n_shrub_before_tree)),
+    .groups = "drop"
+  )
+
+# the plant_growth_form values behind the counts, e.g. "tree (8); shrub (7)"
+gf_forms <- gf_counts |>
+  filter(value %in% (gf_records |> filter(trait_name == "plant_growth_form") |> distinct(value) |> pull(value))) |>
+  arrange(taxon_name, desc(n), value) |>
+  group_by(taxon_name) |>
+  summarise(AusTraits_growth_forms = paste0(value, " (", n, ")", collapse = "; "), .groups = "drop")
+```
+
+### load height, leaf length and habitat
+
+```{r, message=FALSE, warning=FALSE}
+all_traits <- readRDS("~/GitHub/austraits.build-data.scraping.scripts/data/austraits_with_NVIS.rds")
+
+trait_summary_wide <- read_csv("~/GitHub/austraits.build-data.scraping.scripts/outputs/AusTraits_height_growth_form_summary_wide.csv")
+
+heights <- trait_summary_wide |>
+  select(taxon_name, plant_height = mean_plant_height_m) |>
+  distinct(taxon_name, .keep_all = TRUE)
+
+# median height of herbarium specimens (AVH_2026; the larger value where a specimen has a range)
+avh_heights <- austraits$traits |>
+  filter(dataset_id == "AVH_2026", trait_name == "plant_height") |>
+  mutate(value = as.numeric(value)) |>
+  group_by(taxon_name, observation_id) |>
+  summarise(height = max(value), .groups = "drop") |>
+  group_by(taxon_name) |>
+  summarise(avh_median_height = median(height), avh_n_specimens = n(), .groups = "drop")
+
+# leaf (and leaflet) area for the heath rule: measured area, or length x width x pi/4 (an ellipse); each dataset's
+# values are averaged first (the mean of a flora's minimum and maximum), then the datasets; the smaller of leaf
+# and leaflet is used. Mokany_2015's leaf_area is left out: it is not measured but calculated from length and width
+# as an ellipse (from older sources, with errors such as 1002 mm2 for small-leaved epacrids)
+leaf_size <- austraits$traits |>
+  filter(trait_name %in% c("leaf_area", "leaf_length", "leaf_width", "leaflet_area", "leaflet_length", "leaflet_width"),
+         !(dataset_id == "Mokany_2015" & trait_name == "leaf_area")) |>
+  mutate(value = suppressWarnings(as.numeric(value))) |>
+  filter(!is.na(value)) |>
+  group_by(taxon_name, trait_name, dataset_id) |>
+  summarise(value = mean(value), .groups = "drop") |>
+  group_by(taxon_name, trait_name) |>
+  summarise(value = mean(value), .groups = "drop") |>
+  pivot_wider(names_from = trait_name, values_from = value)
+for (v in c("leaf_area", "leaf_length", "leaf_width", "leaflet_area", "leaflet_length", "leaflet_width"))
+  if (!v %in% names(leaf_size)) leaf_size[[v]] <- NA_real_
+leaf_size <- leaf_size |>
+  transmute(taxon_name,
+            leaf_area_mm2 = coalesce(leaf_area, pi / 4 * leaf_length * leaf_width),
+            leaflet_area_mm2 = coalesce(leaflet_area, pi / 4 * leaflet_length * leaflet_width),
+            heath_leaf_area_mm2 = pmin(leaf_area_mm2, leaflet_area_mm2, na.rm = TRUE))
+```
+
+### create vectors of families and genera specified in NVIS rules
+
+```{r, message=FALSE, warning=FALSE}
+fern_families <- accepted_taxa |>
+  filter(str_detect(higher_classification, "Polypodiidae")) |>
+  distinct(family) |>
+  filter(!is.na(family)) |>
+  pull(family) |>
+  c("Lycopodiaceae", "Marattiaceae", "Ophioglossaceae", "Selaginellaceae", "Equisetaceae",
+    "Isoetaceae", "Psilotaceae")
+
+sedge_families <- c("Cyperaceae", "Restionaceae", "Anarthriaceae", "Ecdeiocoleaceae")
+
+# rushes, listed by genus because of family splits (the NVIS definition names Juncaceae, Typhaceae, Liliaceae,
+# Iridaceae, Xyridaceae and Lomandra; Liliaceae in its old, broad sense); family names in the list cover the whole
+# family. Centrolepidaceae is kept from the earlier crosswalk rules (not in the NVIS list)
+rush_names <- c("Alstroemeria", "Alstroemeriaceae", "Amaryllidaceae", "Amaryllis", "Calostemma", "Crinum", "Habranthus", "Hippeastrum",
+                "Hymenocallis", "Leucojum", "Narcissus", "Nerine", "Pancratium", "Proiphys", "Sternbergia", "Zephyranthes",
+                "Acanthocarpus", "Agave", "Albuca", "Arthropodium", "Asparagaceae", "Asparagus", "Aspidistra", "Chamaescilla",
+                "Chamaexeros", "Chlorophytum", "Cordyline", "Dichopogon", "Dracaena", "Eustrephus", "Furcraea", "Hyacinthoides",
+                "Lachenalia", "Laxmannia", "Ledebouria", "Lomandra", "Muscari", "Ornithogalum", "Polygonatum", "Romnalda", "Scilla",
+                "Sowerbaea", "Thysanotus", "Xerolirion", "Yucca", "Aloe", "Aloiampelos", "Asphodelaceae", "Asphodelus", "Bulbine",
+                "Kniphofia", "Trachyandra", "Baeometra", "Burchardia", "Colchicaceae", "Colchicum", "Gloriosa", "Iphigenia",
+                "Kuntheria", "Schelhammera", "Tripladenia", "Wurmbea", "Baxteria", "Calectasia", "Dasypogon", "Dasypogonaceae",
+                "Kingia", "Aristea", "Babiana", "Chasmanthe", "Crocosmia", "Dierama", "Dietes", "Diplarrena", "Ferraria", "Freesia",
+                "Geissorhiza", "Geosiris", "Gladiolus", "Herbertia", "Hesperantha", "Iridaceae", "Iris", "Isophysis", "Ixia",
+                "Lapeirousia", "Libertia", "Moraea", "Neomarica", "Orthrosanthus", "Patersonia", "Romulea", "Sisyrinchium",
+                "Sparaxis", "Tritonia", "Watsonia", "Juncaceae", "Juncus", "Luzula", "Liliaceae", "Lilium", "Typhaceae", "Typha",
+                "Xyridaceae", "Xyris",
+                "Centrolepidaceae")
+
+# chenopod shrubs, listed by genus (not by family, because Chenopodiaceae will expand to include taxa that should
+# not be in this group); herbaceous species included
+chenopod_shrub_genera <- c("Malacocera", "Eriochiton", "Roycea", "Bassia", "Osteocarpum", "Einadia", "Didymanthus",
+                           "Salicornia", "Atriplex", "Sclerolaena", "Dysphania", "Salsola", "Chenopodium", "Maireana",
+                           "Eremophea", "Monolepis", "Threlkeldia", "Rhagodia", "Neobassia", "Enchylaena",
+                           "Dissocarpus", "Beta", "Scleroblitum")
+
+# other genera in the NVIS chenopod list: chenopod shrub only when at least as many woody as herb records
+# (Wilsonia is a normal shrub)
+chenopod_shrub_genera_woody <- c("Nitraria", "Frankenia", "Lawrencia", "Trianthema")
+
+samphire_shrub_genera <- c("Batis", "Suaeda", "Tecticornia")
+
+# heath shrubs: shrubs of Ericaceae and of these families 2 m or less with leaves (or leaflets) under 225 mm2
+heath_families <- c("Myrtaceae", "Fabaceae", "Proteaceae")
+```
+
+## allocate taxa to growth forms
+
+The rules are applied in order; a taxon takes the first growth form whose rule it meets. `n_` columns are the number of datasets reporting a value for the taxon (rare or occasional values excluded). For eucalypts in EUCLID (CPBR_2026) and *Acacia* in WATTLE (WATTLE_2026), only that source's records are counted.
+
+| Code | NVIS growth form | Rule |
+|----|----|----|
+| J | seagrass | Posidoniaceae, Zosteraceae, Cymodoceaceae, *Halophila*, *Thalassia*, *Enhalus* |
+| V | sedge | Cyperaceae, Restionaceae, Anarthriaceae, Ecdeiocoleaceae |
+| K | epiphyte | more epiphyte than terrestrial plus semiaquatic records, unless tree is the most common woody form (strangler figs); mistletoes (Loranthaceae, *Viscum*, *Notothixos*, *Korthalsella*) |
+| D | tree-fern | fern family with a palmoid record |
+| E | fern | fern families |
+| A | cycad | Cycadaceae, Zamiaceae |
+| X | grass-tree | *Xanthorrhoea* |
+| P | palm | Arecaceae, *Pandanus*, or palmoid at least as common as each woody form |
+| R | rush | the listed genera (Liliaceae in its old, broad sense, Iridaceae, Juncaceae, Typhaceae, Xyridaceae, *Lomandra*) and listed families (Alstroemeriaceae, Amaryllidaceae, Asparagaceae, Asphodelaceae, Colchicaceae, Dasypogonaceae, Iridaceae, Juncaceae, Liliaceae, Typhaceae, Xyridaceae); Centrolepidaceae |
+| H | hummock grass | *Triodia* and *Plectrachne* (spinifex) |
+| G | tussock grass | Poaceae; annual, or a tussock record or a tufted / caespitose stem habit, or no rhizome or stolon record |
+| W | other_grasses_spreading | other Poaceae (rhizome or stolon records, no tussock record); NVIS other grass |
+| L | vine | climber at least as common as the woody and herb forms |
+| U | samphire shrub | *Batis*, *Suaeda*, *Tecticornia* (herbaceous species included) |
+| C | chenopod shrub | the 23 listed chenopod genera (herbaceous species included); *Nitraria*, *Frankenia*, *Lawrencia*, *Trianthema* with at least as many woody as herb records |
+| Z | heath shrub | Ericaceae with any shrub or subshrub record, unless a tree, 2 m or less with leaves (or leaflets) under 225 mm2; a missing height or leaf size counts as heath |
+| F | forb | more herb (incl. geophyte and subshrub) than woody records |
+| M / Y | tree mallee / mallee shrub | mallee the most common woody form: mallee shrub if shrub is more common than tree, otherwise tree mallee; a tree / mallee tie is tree (second form tree mallee) when tree is listed first more often |
+| T | tree | tree the most common woody form; a tree / shrub tie is tree if EUCLID, WATTLE or FoA qualify tree as usual, or tree is listed before shrub ("tree or shrub"), or (EUCLID, WATTLE or FoA) the median AVH height is \> 4 m, or single-stemmed and \> 2 m, or \> 6 m, or listed first more often |
+| Z | heath shrub | shrub of Myrtaceae, Fabaceae or Proteaceae 2 m or less with leaves (or leaflets) under 225 mm2; second form shrub |
+| S | shrub | shrub (incl. basal_large) the most common woody form; a tree / shrub tie is shrub if multi-stemmed, or up to 6 m and listed first more often (or no other evidence) |
+| F | forb | herb records only |
+| Q | aquatic | second form of a non-woody plant (not a sedge, rush or seagrass) with any floating or submerged record, more aquatic than terrestrial plus semiaquatic records, or at least two aquatic records and more aquatic plus semiaquatic than terrestrial records; first form only when there is no other |
+
+Not included (no data in AusTraits; would be based on the NSL taxon list): bryophyte (B), lichen (N), lower plant (O).
+
+```{r, message=FALSE, warning=FALSE}
+taxa <- accepted_taxa |>
+  left_join(taxa_counts, by = "taxon_name") |>
+  left_join(heights, by = "taxon_name") |>
+  left_join(avh_heights, by = "taxon_name") |>
+  left_join(leaf_size, by = "taxon_name") |>
+  left_join(gf_forms, by = "taxon_name") |>
+  left_join(growth_form_authority, by = "taxon_name") |>
+  mutate(across(starts_with("n_"), ~ replace_na(.x, 0)))
+
+taxa <- taxa |>
+  mutate(
+    n_woody = n_tree + n_mallee + n_shrub,
+    n_woody_top = pmax(n_tree, n_mallee, n_shrub),
+    tree_shrub_tie = n_tree == n_woody_top & n_shrub == n_woody_top,
+    # most common woody form; a tree / shrub tie is settled by stem form (NVIS: shrub multi-stemmed
+    # at the base, tree single-stemmed and > 2 m), then by height (> 6 m tree), then by the form
+    # listed first more often; a tree / mallee tie is settled by the form listed first more often;
+    # for taxa scored from EUCLID or WATTLE alone, a tree / shrub tie goes to the form they list first
+    woody_1 = case_when(
+      n_woody == 0 ~ NA_character_,
+      n_mallee == n_woody_top & n_tree == n_woody_top & n_first_tree > n_first_mallee ~ "tree",
+      n_mallee == n_woody_top & n_shrub > n_tree ~ "mallee shrub",
+      n_mallee == n_woody_top ~ "tree mallee",
+      # EUCLID, WATTLE or FoA: a form qualified as usual goes first ("spreading shrub or mostly erect tree")
+      tree_shrub_tie & !is.na(growth_form_authority) & n_usual_tree > n_usual_shrub ~ "tree",
+      tree_shrub_tie & !is.na(growth_form_authority) & n_usual_shrub > n_usual_tree ~ "shrub",
+      # "tree or shrub" (most records read "shrub or tree", so only tree listed first is informative)
+      tree_shrub_tie & n_tree_before_shrub > n_shrub_before_tree ~ "tree",
+      # EUCLID, WATTLE or FoA "shrub or tree": the median herbarium (AVH) height, tree over 4 m (agreed with NVIS)
+      tree_shrub_tie & !is.na(growth_form_authority) & !is.na(avh_median_height) & avh_median_height > 4 ~ "tree",
+      tree_shrub_tie & !is.na(growth_form_authority) & !is.na(avh_median_height) ~ "shrub",
+      tree_shrub_tie & n_multi_stem > n_single_stem ~ "shrub",
+      tree_shrub_tie & n_single_stem > n_multi_stem & plant_height > 2 ~ "tree",
+      tree_shrub_tie & plant_height > 6 ~ "tree",
+      tree_shrub_tie & n_first_tree > n_first_shrub ~ "tree",
+      tree_shrub_tie & n_first_shrub > n_first_tree ~ "shrub",
+      n_shrub == n_woody_top ~ "shrub",
+      TRUE ~ "tree"
+    ),
+    # heath: Ericaceae, Myrtaceae, Fabaceae and Proteaceae 2 m or less (median AVH height, else the mean height)
+    # with leaves or leaflets under 225 mm2
+    heath_height = coalesce(avh_median_height, plant_height),
+    # Ericaceae: the same limits, but a missing height or leaf size counts as heath; other families need both
+    heath = (family %in% "Ericaceae" & (is.na(heath_height) | heath_height <= 2) &
+               (is.na(heath_leaf_area_mm2) | heath_leaf_area_mm2 < 225)) |
+      (family %in% heath_families & !is.na(heath_height) & heath_height <= 2 &
+         !is.na(heath_leaf_area_mm2) & heath_leaf_area_mm2 < 225),
+    # chenopod shrubs: the listed genera, plus the other genera in the NVIS list
+    chenopod = genus %in% c(chenopod_shrub_genera, chenopod_shrub_genera_woody),
+    rush = genus %in% rush_names | family %in% rush_names,
+    aquatic = !family %in% sedge_families & !rush & n_woody == 0 &
+      (n_submerged > 0 | n_aquatic > n_terrestrial + n_semiaquatic |
+         (n_aquatic >= 2 & n_aquatic + n_semiaquatic > n_terrestrial)),
+    # the NVIS growth form a mallee or a shrub record maps to for this taxon
+    form_mallee = if_else(n_shrub > n_tree, "mallee shrub", "tree mallee"),
+    form_shrub = case_when(genus %in% samphire_shrub_genera ~ "samphire shrub",
+                           chenopod ~ "chenopod shrub",
+                           heath ~ "heath shrub",
+                           TRUE ~ "shrub"),
+    # each rule gives "growth form::what it was matched on"
+    NVIS_growthform = case_when(
+      family %in% c("Posidoniaceae", "Zosteraceae", "Cymodoceaceae") ~ paste0("seagrass::family ", family),
+      genus %in% c("Halophila", "Thalassia", "Enhalus") ~ paste0("seagrass::genus ", genus),
+      family %in% sedge_families ~ paste0("sedge::family ", family),
+      family %in% "Loranthaceae" ~ "epiphyte::family Loranthaceae",
+      genus %in% c("Viscum", "Notothixos", "Korthalsella") ~ paste0("epiphyte::genus ", genus),
+      n_epiphyte > n_terrestrial + n_semiaquatic & !woody_1 %in% "tree" ~ "epiphyte::AusTraits records (epiphyte)",
+      family %in% fern_families & n_palmoid > 0 ~ paste0("tree-fern::family ", family, ", with palmoid records"),
+      family %in% fern_families ~ paste0("fern::family ", family),
+      family %in% c("Cycadaceae", "Zamiaceae") ~ paste0("cycad::family ", family),
+      genus %in% "Xanthorrhoea" ~ "grass-tree::genus Xanthorrhoea",
+      family %in% "Arecaceae" ~ "palm::family Arecaceae",
+      genus %in% "Pandanus" ~ "palm::genus Pandanus",
+      n_palmoid > 0 & n_palmoid >= n_woody_top ~ "palm::AusTraits records (palmoid)",
+      genus %in% rush_names ~ paste0("rush::genus ", genus),
+      rush ~ paste0("rush::family ", family),
+      family %in% "Poaceae" & genus %in% c("Triodia", "Plectrachne") ~ paste0("hummock grass::genus ", genus),
+      family %in% "Poaceae" & n_annual > 0 & n_annual >= n_perennial ~ "tussock grass::family Poaceae, annual",
+      family %in% "Poaceae" & n_tussock > 0 ~ "tussock grass::family Poaceae, with tussock, tufted or caespitose records",
+      family %in% "Poaceae" & n_spreading == 0 ~ "tussock grass::family Poaceae, without rhizome or stolon records",
+      family %in% "Poaceae" ~ "other_grasses_spreading::family Poaceae, with rhizome or stolon records",
+      n_climber > 0 & n_climber >= pmax(n_woody, n_herb) ~ "vine::AusTraits records (climber)",
+      genus %in% samphire_shrub_genera ~ paste0("samphire shrub::genus ", genus),
+      genus %in% chenopod_shrub_genera ~ paste0("chenopod shrub::genus ", genus),
+      chenopod & n_woody > 0 & n_woody >= n_herb ~ paste0("chenopod shrub::genus ", genus, " (NVIS list)"),
+      family %in% "Ericaceae" & heath & n_woody + n_subshrub > 0 & !woody_1 %in% c("tree", "tree mallee") ~
+        paste0("heath shrub::family Ericaceae", if_else(is.na(heath_height) | is.na(heath_leaf_area_mm2),
+                                                        ", height or leaf size not known", ", 2 m or less, leaves under 225 mm2")),
+      n_herb > n_woody ~ "forb::AusTraits records (herb, geophyte or subshrub)",
+      woody_1 == "shrub" & heath ~ paste0("heath shrub::family ", family, ", 2 m or less, leaves under 225 mm2"),
+      !is.na(woody_1) ~ paste0(woody_1, "::AusTraits records (tree, mallee and shrub counts)"),
+      n_herb > 0 ~ "forb::AusTraits records (herb, geophyte or subshrub)",
+      aquatic ~ "aquatic::AusTraits records (floating, submerged or aquatic), no other growth form"
+    )
+  ) |>
+  separate_wider_delim(NVIS_growthform, "::", names = c("NVIS_growthform", "NVIS_basis"), too_few = "align_start") |>
+  # name EUCLID or WATTLE when the growth form comes from their records alone
+  mutate(NVIS_basis = if_else(!is.na(growth_form_authority) & str_detect(NVIS_basis, "^AusTraits records \\("),
+                              str_replace(NVIS_basis, "^AusTraits records \\(",
+                                          paste0("AusTraits records (", growth_form_authority, " only: ")),
+                              NVIS_basis))
+
+# second growth form: the next most commonly recorded of the trait-based forms (tree, mallee, shrub,
+# forb, vine) that maps to a different NVIS growth form from the first, unless the first form is
+# recorded at least four times as often
+trait_forms <- c("tree", "tree mallee", "mallee shrub", "shrub", "heath shrub", "chenopod shrub", "samphire shrub", "forb", "vine")
+
+second_form <- function(first, tree, mallee, shrub, forb, vine, form_mallee, form_shrub) {
+  if (is.na(first) || !first %in% trait_forms) return(NA_character_)
+  n <- c(tree, mallee, shrub, forb, vine)
+  form <- c("tree", form_mallee, form_shrub, "forb", "vine")
+  n_first <- max(c(0, n[form == first]))
+  keep <- n > 0 & form != first & 4 * n > n_first
+  if (!any(keep)) NA_character_ else form[keep][which.max(n[keep])]
+}
+
+taxa <- taxa |>
+  mutate(NVIS_growthform_2 = pmap_chr(list(NVIS_growthform, n_tree, n_mallee, n_shrub, n_herb, n_climber,
+                                            form_mallee, form_shrub), second_form),
+         # heath shrubs are also scored as (generic) shrub
+         NVIS_growthform_2 = if_else(NVIS_growthform %in% "heath shrub", "shrub", NVIS_growthform_2),
+         # aquatic plants: their growth form first, aquatic second
+         NVIS_growthform_2 = if_else(aquatic & !NVIS_growthform %in% c("aquatic", "seagrass"), "aquatic", NVIS_growthform_2))
+```
+
+### Create final output
+
+```{r, message=FALSE, warning=FALSE}
+taxa |>
+  write_csv("~/GitHub/austraits.build-data.scraping.scripts/outputs/scoring_NVIS_growthform_202610.csv", na = "")
+
+# version to share: one row per APC-accepted taxon, without the rule internals
+taxa |>
+  select(taxon_name, family, name_type, taxon_distribution,
+         NVIS_growthform_1 = NVIS_growthform, NVIS_growthform_2, NVIS_growthform_1_basis = NVIS_basis,
+         AusTraits_growth_forms, mean_plant_height_m = plant_height) |>
+  arrange(taxon_name) |>
+  write_csv("~/GitHub/austraits.build-data.scraping.scripts/outputs/NVIS_growthforms_APC_taxa_202611.csv", na = "")
+
+# EUCLID and WATTLE names and the APC names AusTraits aligns them to (the review matches their texts on these)
+austraits$traits |>
+  filter(dataset_id %in% names(authority_datasets)) |>
+  distinct(source = authority_datasets[dataset_id], original_name, taxon_name) |>
+  write_csv("~/GitHub/austraits.build-data.scraping.scripts/outputs/NVIS_EUCLID_WATTLE_names_202611.csv", na = "")
+```
+
+## compare with NVIS_TERRAv0 growth forms
+
+AusTraits growth forms converted to NVIS growth forms by the 2026-08 script (`AusTraits_into_NVIS_old`, from the NVIS file) and by this script (`AusTraits_into_NVIS_new`, with `AusTraits_into_NVIS_new_2` for a second form). NVIS names that are synonyms or variant spellings are matched on their current APC name (`taxon_name_APC`). A match is when the NVIS_TERRAv0 (TERRA version 0, the NVIS team's current growth forms) dominant growth form (or one of them, for "X OR Y") is `AusTraits_into_NVIS_new`; `match_2` also accepts `AusTraits_into_NVIS_new_2`.
+
+```{r, message=FALSE, warning=FALSE}
+NVIS_TERRAv0 <- read_csv("~/OneDrive - UNSW/Documents/data_for_GitHub_repos/NVIS_growth_forms/input_data_growthforms.csv") |>
+  select(taxon_name = final_name, NVIS_TERRAv0_dom_GF = TV0_dom_GF, AusTraits_into_NVIS_old = austraits_NVIS_GF) |>
+  filter(!is.na(NVIS_TERRAv0_dom_GF))
+
+nvis_names <- APCalign::create_taxonomic_update_lookup(unique(NVIS_TERRAv0$taxon_name), resources = resources, quiet = TRUE) |>
+  select(taxon_name = original_name, taxon_name_APC = accepted_name) |>
+  distinct(taxon_name, .keep_all = TRUE)
+
+NVIS_TERRAv0 <- NVIS_TERRAv0 |>
+  left_join(nvis_names, by = "taxon_name") |>
+  mutate(taxon_name_APC = coalesce(taxon_name_APC, taxon_name)) |>
+  left_join(taxa |> select(taxon_name_APC = taxon_name, family, genus, AusTraits_into_NVIS_new = NVIS_growthform,
+                           AusTraits_into_NVIS_new_2 = NVIS_growthform_2, NVIS_basis, growth_form_authority, AusTraits_growth_forms,
+                           starts_with("n_"), plant_height, avh_median_height, heath_leaf_area_mm2),
+            by = "taxon_name_APC") |>
+  mutate(
+    NVIS_TERRAv0_forms = str_split(str_replace_all(NVIS_TERRAv0_dom_GF, "aquatic vegetation", "aquatic"), " OR "),
+    # other_grasses_spreading is NVIS other grass
+    match = map2_lgl(NVIS_TERRAv0_forms, str_replace(AusTraits_into_NVIS_new, "other_grasses_spreading", "other grass"), ~ .y %in% .x),
+    match_2 = match | map2_lgl(NVIS_TERRAv0_forms, str_replace(AusTraits_into_NVIS_new_2, "other_grasses_spreading", "other grass"), ~ .y %in% .x),
+    # matched with the 2026-08 script but not now
+    new_mismatch = !match & map2_lgl(NVIS_TERRAv0_forms, AusTraits_into_NVIS_old, ~ .y %in% .x)
+  ) |>
+  select(-NVIS_TERRAv0_forms)
+
+NVIS_TERRAv0 |>
+  filter(!is.na(AusTraits_into_NVIS_new)) |>
+  summarise(n = n(), match = sum(match), match_2 = sum(match_2), new_mismatch = sum(new_mismatch))
+
+NVIS_TERRAv0 |> filter(!is.na(AusTraits_into_NVIS_new), !match_2) |> count(NVIS_TERRAv0_dom_GF, AusTraits_into_NVIS_new, sort = TRUE)
+
+# every NVIS_TERRAv0 taxon, and every first-form mismatch (match_2 shows those where the second form matches)
+NVIS_TERRAv0 |>
+  write_csv("~/GitHub/austraits.build-data.scraping.scripts/outputs/NVIS_growthform_comparison_202610.csv", na = "")
+
+NVIS_TERRAv0 |>
+  filter(!is.na(AusTraits_into_NVIS_new), !match) |>
+  write_csv("~/GitHub/austraits.build-data.scraping.scripts/outputs/NVIS_growthform_mismatches_202610.csv", na = "")
+```
