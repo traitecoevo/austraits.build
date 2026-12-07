@@ -1,0 +1,235 @@
+source:
+  dataset:
+    key: Hickman_2023
+    bibtype: Article
+    year: '2023'
+    author: Iris Hickman
+    title: Elevational gradient influences functional traits of alpine grevillea Grevillea
+      australis
+    journal: The Victorian Naturalist
+    volume: '140'
+    number: '3'
+    pages: 64--74
+contributors:
+  data_collectors:
+  - last_name: Hickman
+    given_name: Iris
+    ORCID: 0009-0004-6520-823X
+    affiliation: Research Centre of Applied Alpine Ecology, Department of Environment
+      and Genetics, La Trobe University, Australia
+    additional_role: contact
+  dataset_curators: Elizabeth Wenk
+dataset:
+  data_is_long_format: no
+  custom_R_code: '
+    data |>
+      dplyr::mutate(
+        taxon_name = "Grevillea australis",
+        dplyr::across(`Length (mm)`:`Surface area`, as.numeric)
+      ) |>
+      dplyr::group_by(taxon_name, site, individual_id, collection_date) |>
+      dplyr::summarise(
+        dplyr::across(`Wet weight (g)`:`Volume (cm3)`, \(x) dplyr::first(stats::na.omit(x))),
+        dplyr::across(
+          c(`Length (mm)`, `Width (mm)`, `Thickness (mm)`, `Surface area`),
+          list(mean = \(x) mean(x, na.rm = TRUE), n = \(x) sum(!is.na(x))),
+          .names = "{.col}_{.fn}"
+        ),
+        .groups = "drop"
+      )
+    '
+  collection_date: collection_date
+  taxon_name: taxon_name
+  location_name: site
+  individual_id: individual_id
+  description: To determine whether elevation, and the associated changes in snow
+    cover, temperature, precipitation and soil moisture, influence the functional
+    traits of the alpine shrub Grevillea australis in the Victorian Alps.
+  basis_of_record: field
+  life_stage: adult
+  sampling_strategy: To investigate intraspecific trait variation, plants were sampled
+    at different elevations across the Australian Alpine region in Victoria's north-east.
+    Elevation was used as a surrogate for snow cover, temperature, precipitation, and
+    frost. Elevation has a strong, positive, linear relationship with snow cover duration
+    (R2 = 0.95, p-value < 0.001; Fig. 1) (Hennessy et al. 2008) and mean annual temperature
+    (R2 = 0.78, p-value < 0.020; Fig. 2). The strong relationships between elevation
+    and mean winter minima (R2 = 0.905) and summer maxima (R2 = 0.907; Fig. 3) indicate
+    that lower elevations are warmer and have earlier melt out, leading to longer growing
+    seasons. Elevation has a moderate negative relationship with precipitation (R2
+    = 0.56, p-value = 0.087; Fig. 4). Therefore, increasing elevation is associated
+    with a higher frequency of freezing temperatures and severity of frost (Neuner
+    2014). ^p Samples were collected from 3 lower elevation sites and 3 higher elevation
+    sites (Table 1; Fig. 5). Low elevation sites were situated on Mount Buffalo, Dinner
+    Plains and Buckety Plains, while the high elevation sites were on Mount Bogong,
+    Mount Hotham, and Falls Creek. Data was collected in February and December 2020.
+    To avoid confounding effects of aspect, topographically flat open heathlands were
+    selected at each site and one shrub was sampled every 5 m along a 50 m transect.
+    ^p Vegetative functional traits associated with shrub vulnerability to extreme
+    weather tolerance were selected and measured (Table 2) (Venn et al. 2011; Venn
+    et al. 2014; Lim et al. 2017). Trait data were collected from 10 mature, healthy
+    individuals from each site in the 2020/2021 growing season. ^p Voucher specimens
+    were collected from all study sites and processed and stored at the La Trobe University
+    Herbarium.
+  original_file: raw/Data- Grevillea (raw).xlsx (one sheet
+    per site, 10 leaves for each of 10 plants per site)
+  notes: The Dinner Plains sheet of the author's workbook has its leaf width and
+    length headers swapped.
+identifiers: .na
+locations:
+  Mt Buffalo:
+    latitude (deg): -36.739537
+    longitude (deg): 146.772843
+    elevation (m): 1401
+    description: open heathland
+    locality: Mount Buffalo, Victorian Alps
+    geology (parent material): granite
+    soil type: Lithosol
+    state: Vic
+  Buckety Plains:
+    latitude (deg): -36.93936831
+    longitude (deg): 147.33903516
+    elevation (m): 1547
+    description: open heathland
+    locality: Buckety Plains, Victorian Alps
+    slope angle (degrees): <5
+    geology (parent material): metamorphosed rocks (slate, schist and gneiss) and basalt
+    soil type: Chernic Tenosol (alpine humus)
+    state: Vic
+  Dinner Plains:
+    latitude (deg): -37.02704547
+    longitude (deg): 147.23763102
+    elevation (m): 1573
+    description: open heathland grassland
+    locality: Dinner Plains, Victorian Alps
+    slope angle (degrees): <5
+    geology (parent material): metamorphosed rocks (slate, schist and gneiss) and basalt
+    soil type: Chernic Tenosol (alpine humus)
+    state: Vic
+  Falls Creek:
+    latitude (deg): -36.87775098
+    longitude (deg): 147.25347181
+    elevation (m): 1733
+    description: open heathland
+    locality: Falls Creek, Victorian Alps
+    slope angle (degrees): <1
+    geology (parent material): metamorphosed rocks (slate, schist and gneiss) and basalt
+    soil type: Chernic Tenosol (alpine humus)
+    state: Vic
+  Mt Hotham:
+    latitude (deg): -36.96717048
+    longitude (deg): 147.15703088
+    elevation (m): 1777
+    description: open grassy heathland
+    locality: Mount Hotham, Victorian Alps
+    slope angle (degrees): <1
+    geology (parent material): metamorphosed rocks (slate, schist and gneiss) and basalt
+    soil type: Chernic Tenosol (alpine humus)
+    state: Vic
+  Mt Bogong:
+    latitude (deg): -36.74706138
+    longitude (deg): 147.3187295
+    elevation (m): 1935
+    description: open heathland/grassland
+    locality: Mount Bogong, Victorian Alps
+    slope angle (degrees): <1
+    geology (parent material): metamorphosed rocks (slate, schist and gneiss) and basalt
+    soil type: Chernic Tenosol (alpine humus)
+    state: Vic
+contexts:
+- context_property: plant height (cm)
+  category: entity_context
+  var_in: Height (cm)
+traits:
+- var_in: Length (mm)_mean
+  unit_in: mm
+  trait_name: leaf_length
+  entity_type: individual
+  value_type: mean
+  basis_of_value: measurement
+  replicates: Length (mm)_n
+  methods: To examine leaf traits, 10 healthy, undamaged, mature, non-senescent leaves
+    were selected from each plant, stored in plastic bags and refrigerated until used,
+    within 24 hours (Pérez-Harguindeguy et al. 2016). Leaf length, width and thickness
+    were measured using a digital calliper (Buswell et al. 2011; Pérez-Harguindeguy
+    et al. 2016). Leaf length was measured from the apex to the base, not including
+    the petiole.
+- var_in: Width (mm)_mean
+  unit_in: mm
+  trait_name: leaf_width
+  entity_type: individual
+  value_type: mean
+  basis_of_value: measurement
+  replicates: Width (mm)_n
+  methods: To examine leaf traits, 10 healthy, undamaged, mature, non-senescent leaves
+    were selected from each plant, stored in plastic bags and refrigerated until used,
+    within 24 hours (Pérez-Harguindeguy et al. 2016). Leaf length, width and thickness
+    were measured using a digital calliper (Buswell et al. 2011; Pérez-Harguindeguy
+    et al. 2016). [...] Leaf width was measured as the maximum diameter of the leaf
+    (Cornelissen et al. 2003).
+- var_in: Thickness (mm)_mean
+  unit_in: mm
+  trait_name: leaf_thickness
+  entity_type: individual
+  value_type: mean
+  basis_of_value: measurement
+  replicates: Thickness (mm)_n
+  methods: To examine leaf traits, 10 healthy, undamaged, mature, non-senescent leaves
+    were selected from each plant, stored in plastic bags and refrigerated until used,
+    within 24 hours (Pérez-Harguindeguy et al. 2016). Leaf length, width and thickness
+    were measured using a digital calliper (Buswell et al. 2011; Pérez-Harguindeguy
+    et al. 2016). [...] Leaf thickness was measured mid-leaf, between the margin and
+    the midrib, excluding the midrib (Pérez-Harguindeguy et al. 2016).
+- var_in: Surface area_mean
+  unit_in: mm2
+  trait_name: leaf_area
+  entity_type: individual
+  value_type: mean
+  basis_of_value: measurement
+  replicates: Surface area_n
+  methods: To examine leaf traits, 10 healthy, undamaged, mature, non-senescent leaves
+    were selected from each plant, stored in plastic bags and refrigerated until used,
+    within 24 hours (Pérez-Harguindeguy et al. 2016). [...] Leaf shape and surface
+    area were quantified as per Buswell et al. (2011). ImageJ software was used to
+    measure the one-sided leaf area (mm2) (Schneider et al. 2012).
+- var_in: LDMC (mg g-1)
+  unit_in: mg/g
+  trait_name: leaf_dry_matter_content
+  entity_type: individual
+  value_type: raw
+  basis_of_value: measurement
+  replicates: 1
+  methods: To examine leaf traits, 10 healthy, undamaged, mature, non-senescent leaves
+    were selected from each plant, stored in plastic bags and refrigerated until used,
+    within 24 hours (Pérez-Harguindeguy et al. 2016). [...] Leaves were then oven-dried
+    for approximately 24 hrs at 60 °C. Leaf dry matter content (LDMC) was quantified
+    for each plant by dividing the oven-dry weight (mg) by the fresh weight (g) (Cornelissen
+    et al. 2003). ^p Fresh and dry weights are of the 10 leaves of each plant combined.
+- var_in: Wood Density (g/cm3)
+  unit_in: g/cm3
+  trait_name: wood_density
+  entity_type: individual
+  value_type: raw
+  basis_of_value: measurement
+  replicates: 1
+  methods: One stem was collected from each plant to determine stem density. These
+    stems were stored in plastic bags and refrigerated at 5 °C until used, within 24
+    hours of collection. A 5 cm long section, approximately 2 cm in diameter, was taken
+    from the base of each stem where no branches had developed. Fresh volume was quantified
+    using the water displacement method (Hacke et al. 2000). The sample's volume was
+    equal to the weight of displaced water. Therefore, the volume of the stem is equal
+    to the ratio of the mass to the density of the water (volume = displacement weight
+    (g) / 0.998 g cm-3, where 0.998 g cm-3 is the density of distilled water at 20
+    °C) (Hacke et al. 2000). Oven-dry weights were then measured from the same sample
+    after drying for 48 hours at 60 °C. Mean stem density was calculated using the
+    ratio of dry mass to fresh volume (Chave 2006).
+substitutions: .na
+taxonomic_updates: .na
+exclude_observations: .na
+questions:
+  question1: We would like to calculate leaf dry mass and leaf mass per area for each
+    plant from the leaf dry weights and leaf areas in your data file. How many leaves
+    per plant were weighed at each site, and were they the same leaves whose areas
+    were measured? If the weights are for 10 leaves, leaf mass per area comes out at
+    500-1600 g/m2 at every site except Mt Buffalo, three or more times the values
+    measured for Grevillea australis in other studies (150-260 g/m2) and at Mt Buffalo
+    (190-310 g/m2).
