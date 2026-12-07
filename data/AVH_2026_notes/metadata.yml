@@ -22,11 +22,12 @@ dataset:
       mutate(
         location_name = paste0("at_", round(decimalLatitude, 6), "_deg_lat_and_", round(decimalLongitude, 6), "_deg_long"),
         eventDate = coalesce(as.character(eventDate), as.character(year)),
-        ala_record_id = recordID
+        ala_record_id = recordID,
+        .group = vctrs::vec_rank(pick(scientificName, location_name, eventDate), ties = "dense", incomplete = "rank"),
+        .record = vctrs::vec_rank(pick(scientificName, location_name, eventDate, recordID), ties = "dense", incomplete = "rank"),
+        observation_number = .record - sort(.record)[match(.group, .group[order(.record)])] + 1L
       ) |>
-      group_by(scientificName, location_name, eventDate) |>
-      mutate(observation_number = dense_rank(recordID)) |>
-      ungroup()
+      select(-c(.group, .record))
   '
   collection_date: eventDate
   taxon_name: scientificName
@@ -62,7 +63,7 @@ identifiers:
 - var_in: catalogNumber
   identifier_type: catalogNumber
   institution_code: herbarium given in the herbarium column
-locations: locations.csv
+locations: locations.parquet
 contexts:
 - context_property: replicate observations
   category: temporal_context
