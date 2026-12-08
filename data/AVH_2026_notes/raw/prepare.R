@@ -26,8 +26,11 @@ dir.create(out)
 from <- file.path(src, "long", "height.parquet")
 data <- nanoparquet::read_parquet(from)
 if (length(args)) {
+  n <- suppressWarnings(as.integer(args[1]))
+  stopifnot("n must be a positive whole number" = !is.na(n) && n > 0)
   set.seed(7122026)
-  records <- sample(unique(data$recordID), as.integer(args[1]))
+  ids <- unique(data$recordID)
+  records <- sample(ids, min(n, length(ids)))
   data <- data[data$recordID %in% records, ]
   nanoparquet::write_parquet(data, file.path(out, "height.parquet"))
 } else {
