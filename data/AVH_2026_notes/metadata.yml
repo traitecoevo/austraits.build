@@ -1,0 +1,102 @@
+source:
+  dataset:
+    key: AVH_2026_notes
+    bibtype: Online
+    author: AVH
+    year: 2026
+    title: Australasian Virtual Herbarium
+    publisher: Council of Heads of Australasian Herbaria
+    url: https://avh.chah.org.au/
+contributors:
+  data_collectors:
+  - last_name: Wenk
+    given_name: Elizabeth
+    ORCID: 0000-0001-5640-5910
+    affiliation: Evolution & Ecology Research Centre, School of Biological, Earth,
+      and Environmental Sciences, UNSW Sydney, Australia
+  dataset_curators: Elizabeth Wenk
+dataset:
+  data_is_long_format: yes
+  custom_R_code: '
+    data |>
+      mutate(
+        location_name = paste0("at_", round(decimalLatitude, 6), "_deg_lat_and_", round(decimalLongitude, 6), "_deg_long"),
+        eventDate = coalesce(as.character(eventDate), as.character(year)),
+        ala_record_id = recordID,
+        .group = vctrs::vec_rank(pick(scientificName, location_name, eventDate), ties = "dense", incomplete = "rank"),
+        .record = vctrs::vec_rank(pick(scientificName, location_name, eventDate, recordID), ties = "dense", incomplete = "rank"),
+        observation_number = .record - sort(.record)[match(.group, .group[order(.record)])] + 1L
+      ) |>
+      select(-c(.group, .record))
+  '
+  collection_date: eventDate
+  taxon_name: scientificName
+  trait_name: trait_name
+  value: value
+  location_name: location_name
+  individual_id: recordID
+  description: Plant heights read from the collectors' notes on Australasian Virtual
+    Herbarium specimen records by a language model (Claude Haiku 5.5), one row per
+    value. TEST DATASET for the second-pass extraction; not for merging.
+  basis_of_record: basis_of_record
+  life_stage: life_stage
+  measurement_remarks: words
+  sampling_strategy: All vascular plant records (ALA class Equisetopsida) in the AVH
+    download of 22 September 2025 (doi:10.26197/ala.dfa285bd-40d3-4d0b-99c7-dbf03af6f798)
+    with coordinates in Australia and text in a plant field (occurrenceRemarks, organismRemarks,
+    fieldNotes or eventRemarks). Each distinct note, with the habitat field alongside,
+    was read once by Claude Haiku 5.5 (high effort, Message Batches API) with a fixed
+    prompt and output schema, and the reading copied to every record sharing the note.
+    Heights keep the numbers and units written on the label. A single value ("Shrub
+    2 m") is a raw value; an upper limit or the top of a range is a maximum, a lower
+    limit or the bottom of a range a minimum. Heights of grazed plants are left out.
+    Records from OTA and ERBG are left out for licence reasons.
+  original_file: long/height.parquet, built by extraction/build_long.R in traitecoevo/ms-austraits-height-data,
+    not in GitHub because of its size; raw/prepare.R fetches it and writes locations.parquet.
+  notes: Test of the second-pass extraction (ms-austraits-height-data PLAN.md, decision 9).
+    Observations are numbered by record within each taxon, place and date, so duplicate
+    sheets of one collection stay separate observations until they are grouped.
+identifiers:
+- var_in: ala_record_id
+  identifier_type: recordID
+  institution_code: Australian Virtual Herbarium
+- var_in: catalogNumber
+  identifier_type: catalogNumber
+  institution_code: herbarium given in the herbarium column
+locations: locations.parquet
+contexts:
+- context_property: replicate observations
+  category: temporal_context
+  var_in: observation_number
+traits:
+- var_in: plant_height
+  unit_in: unit
+  trait_name: plant_height
+  entity_type: entity_type
+  value_type: value_type
+  basis_of_value: measurement
+  replicates: .na
+  methods: recorded by voucher collector in the label notes; read from the notes by
+    Claude Haiku 5.5
+- var_in: plant_height_reproductive
+  unit_in: unit
+  trait_name: plant_height_reproductive
+  entity_type: entity_type
+  value_type: value_type
+  basis_of_value: measurement
+  replicates: .na
+  methods: recorded by voucher collector in the label notes; read from the notes by
+    Claude Haiku 5.5
+- var_in: plant_height_climbing_plant
+  unit_in: unit
+  trait_name: plant_height_climbing_plant
+  entity_type: entity_type
+  value_type: value_type
+  basis_of_value: measurement
+  replicates: .na
+  methods: recorded by voucher collector in the label notes; read from the notes by
+    Claude Haiku 5.5
+substitutions: .na
+taxonomic_updates: .na
+exclude_observations: .na
+questions: .na
