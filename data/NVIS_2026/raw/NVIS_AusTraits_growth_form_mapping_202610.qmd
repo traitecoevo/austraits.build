@@ -28,7 +28,7 @@ editor_options:
 - Rushes (2026-12-07): the NVIS definition names Liliaceae in its old, broad sense, so rushes are now a list of genera (and family names) covering the former Liliaceae now in Alstroemeriaceae, Amaryllidaceae, Asparagaceae, Asphodelaceae, Colchicaceae and Dasypogonaceae, plus Iridaceae, Juncaceae, Typhaceae, Xyridaceae and *Lomandra*. On 2026-12-08 (Donna Lewis) the other former Liliaceae families were added (Alliaceae, Blandfordiaceae, Boryaceae, Doryanthaceae, Hemerocallidaceae, Hypoxidaceae, Luzuriagaceae, Philydraceae, Ripogonaceae, Smilacaceae, Tecophilaeaceae), taxa whose records make them vines or woody keep those forms (*Smilax*, *Cordyline*, *Asparagus*), and Centrolepidaceae became forbs.
 - Not yet: deciding shrub or tree from AVH growth form records.
 
-- **Mallees (2026-12-08, matched to NVIS_TERRAv0):** a mallee is a tree mallee whatever its shrub records (mallee shrub is no longer assigned), and "tree or mallee" is tree mallee first, tree second, when the median AVH height is 4 m or less.
+- **Mallees (2026-12-08):** a mallee under 8 m (mean height) is a mallee shrub, otherwise a tree mallee, as in the NVIS definitions (the 8 m rule of the August 2026 crosswalk, dropped by mistake on 1 December and reinstated); shrub records no longer decide it. "Tree or mallee" is mallee first, tree second, when the median AVH height is 4 m or less.
 - **Mallets (rule adopted to match NVIS_TERRAv0; settled 2026-12-08):** EUCLID describes 57 eucalypts as mallets (single-stemmed, without a lignotuber), and CPBR_2026 records these as mallee. NVIS_TERRAv0 scores most mallets as tree, but scores the smallest (*E. eremophila*, to 5 m; *E. nutans*, to 3 m) as tree mallee. To match this, the crosswalk counts a EUCLID mallet over 5 m tall (the height in EUCLID's habit sentence) as tree, and a mallet to 5 m as mallee. Mallets in other floras (e.g. FloraBase "(Mallett)") are not changed. A different rule (all mallets tree, or mallets as their own category) needs only `mallet_trees` changed.
 
 - All APC-accepted taxa are scored, including naturalised taxa and forms.
@@ -377,7 +377,7 @@ The rules are applied in order; a taxon takes the first growth form whose rule i
 | C | chenopod shrub | the 23 listed chenopod genera (herbaceous species included); *Nitraria*, *Frankenia*, *Lawrencia*, *Trianthema* with at least as many woody as herb records |
 | Z | heath shrub | all Ericaceae, whatever their height or leaf size, including epiphytic and climbing epacrids (this rule runs straight after the sedge rule); second form shrub, or vine for Ericaceae with climber records |
 | F | forb | more herb (incl. geophyte and subshrub) than woody records |
-| M | tree mallee | mallee the most common woody form, whatever the shrub records; a tree / mallee tie is tree (second form tree mallee) when tree is listed first more often, unless the median AVH height is 4 m or less (then tree mallee, second form tree). Mallee shrub (Y) is not assigned: NVIS_TERRAv0 scores mallees with shrub records as tree mallee, and its mallee shrubs cannot be told apart from our records |
+| M / Y | tree mallee / mallee shrub | mallee the most common woody form: mallee shrub when the mean height is under 8 m, otherwise (or with no height) tree mallee (NVIS definitions); a tree / mallee tie is tree (second form mallee) when tree is listed first more often, unless the median AVH height is 4 m or less (then mallee, second form tree) |
 | T | tree | tree the most common woody form; a tree / shrub tie is tree if EUCLID, WATTLE or FoA qualify tree as usual, or tree is listed before shrub ("tree or shrub"), or (EUCLID, WATTLE or FoA) the median AVH height is \> 4 m, or single-stemmed and \> 2 m, or \> 6 m, or listed first more often |
 | Z | heath shrub | shrub of Myrtaceae, Fabaceae or Proteaceae 2 m or less with leaves (or leaflets) under 225 mm2; second form shrub |
 | S | shrub | shrub (incl. basal_large) the most common woody form; a tree / shrub tie is shrub if multi-stemmed, or up to 6 m and listed first more often (or no other evidence) |
@@ -407,10 +407,12 @@ taxa <- taxa |>
     # for taxa scored from EUCLID or WATTLE alone, a tree / shrub tie goes to the form they list first
     woody_1 = case_when(
       n_woody == 0 ~ NA_character_,
-      # "tree or mallee" is tree, unless the median AVH height is 4 m or less (tree mallee, to match NVIS_TERRAv0);
-      # mallees are tree mallee, whatever their shrub records (NVIS_TERRAv0 scores these tree mallee, 2026-12-08)
+      # "tree or mallee" is tree, unless the median AVH height is 4 m or less (then mallee, to match NVIS_TERRAv0);
+      # mallees under 8 m (mean height) are mallee shrub, others tree mallee (NVIS definitions; 8 m rule
+      # reinstated 2026-12-08)
       n_mallee == n_woody_top & n_tree == n_woody_top & n_first_tree > n_first_mallee &
         !(!is.na(avh_median_height) & avh_median_height <= 4) ~ "tree",
+      n_mallee == n_woody_top & !is.na(plant_height) & plant_height < 8 ~ "mallee shrub",
       n_mallee == n_woody_top ~ "tree mallee",
       # EUCLID, WATTLE or FoA: a form qualified as usual goes first ("spreading shrub or mostly erect tree")
       tree_shrub_tie & !is.na(growth_form_authority) & n_usual_tree > n_usual_shrub ~ "tree",
@@ -445,7 +447,7 @@ taxa <- taxa |>
     # sources never record substrate); sedges, rushes, grasses and forbs can be aquatic, woody plants cannot (below)
     aquatic = n_aquatic > 0 | n_submerged > 0,
     # the NVIS growth form a mallee or a shrub record maps to for this taxon
-    form_mallee = "tree mallee",
+    form_mallee = if_else(!is.na(plant_height) & plant_height < 8, "mallee shrub", "tree mallee"),
     form_shrub = case_when(genus %in% samphire_shrub_genera ~ "samphire shrub",
                            chenopod ~ "chenopod shrub",
                            heath ~ "heath shrub",

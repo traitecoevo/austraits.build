@@ -11,7 +11,7 @@ This is the record of the decisions behind the crosswalk that converts AusTraits
 - **What is scored.** Every taxon accepted in the Australian Plant Census (APC, 14 January 2026) at the rank of species, subspecies, variety or form, including naturalised taxa. Names identified only to genus or family are not scored; they need growth forms from NVIS directly. Bryophytes, lichens and lower plants are not scored (there are no AusTraits growth form data for them).
 - **Definitions.** NVIS growth forms as defined in the NVIS Yellow Book, version 4.
 - **Comparison.** NVIS_TERRAv0, the NVIS team's current growth forms. NVIS names that are synonyms or variant spellings are matched on their current APC name.
-- **The NVIS definitions take precedence over the NVIS_TERRAv0 scoring.** Where NVIS_TERRAv0 departs from a definition (for example a Restionaceae scored rush), the crosswalk follows the definition and the NVIS_TERRAv0 score is to be corrected. There are two deliberate exceptions, where the rule was set to match the NVIS_TERRAv0 scoring because the definition gives no usable boundary: the shrub or tree height cut-off (section 4.12), and mallees and mallets (section 4.11).
+- **The NVIS definitions take precedence over the NVIS_TERRAv0 scoring.** Where NVIS_TERRAv0 departs from a definition (for example a Restionaceae scored rush), the crosswalk follows the definition and the NVIS_TERRAv0 score is to be corrected. There are two deliberate exceptions, where the rule was set to match the NVIS_TERRAv0 scoring because the definition gives no usable boundary: the shrub or tree height cut-off (section 4.12), and "tree or mallee" and mallets (section 4.11). Mallees themselves follow the definition's 8 m height, which NVIS_TERRAv0 does not.
 - **Two growth forms.** Each taxon gets a first growth form and, where its records support another, a second (section 4.14).
 - **Agreed by.** The rules in sections 3 and 4 follow the revisions agreed by Donna Lewis, Sarah Maunsell and Lizzy Wenk on 1 December 2026, and the decisions recorded with each rule since then.
 
@@ -73,7 +73,7 @@ Rules are applied in this order. A taxon takes the first growth form whose rule 
 | 18 | chenopod shrub | The 23 chenopod genera, herbaceous species included; *Nitraria*, *Frankenia*, *Lawrencia* and *Trianthema* with at least as many woody as herb records |
 | 19 | forb | More herb records (herb, geophyte, subshrub) than woody records |
 | 20 | heath shrub | Shrubs of Myrtaceae, Fabaceae and Proteaceae 2 m or less with leaves under 225 mm²; both measurements needed |
-| 21 | tree mallee, tree or shrub | The most common woody form, with ties settled as in sections 4.11 and 4.12 |
+| 21 | tree mallee, mallee shrub, tree or shrub | The most common woody form, with ties settled as in sections 4.11 and 4.12 |
 | 22 | forb | Herb records only |
 | 23 | aquatic | Aquatic, floating or submerged records and no other growth form |
 
@@ -175,13 +175,13 @@ A taxon is a vine when climber records are at least as common as both its woody 
 
 ### 4.11 Mallees and mallets
 
-**Mallees** (set to match NVIS_TERRAv0, 8 December 2026). When mallee is the most common woody form, the taxon is a tree mallee, whatever its shrub records. A tree and mallee tie ("tree or mallee") is tree, with tree mallee as the second form, when tree is listed first more often; but when the median AVH height is 4 m or less it is tree mallee, with tree as the second form.
+**Mallees** (8 December 2026). When mallee is the most common woody form, the taxon is a mallee shrub when its mean height is under 8 m, and a tree mallee otherwise or when no height is known. The NVIS definitions separate the two by trunk number and diameter, and by height (mallee shrub "commonly less than 8 m tall", tree mallee "usually 8 m or more tall"). Floras describe a mallee simply as "a mallee", without trunk counts or diameters, so height is the only part of the definition the crosswalk can apply.
 
-**How this was reached.** NVIS_TERRAv0 scores 93 taxa that involve a mallee. Of the 52 recorded only or mainly as mallee, it scores 41 as tree mallee, and its 7 mallee shrubs cannot be told apart by height or by records, so the crosswalk does not assign mallee shrub. The two mallees with shrub records but no tree records (*Eucalyptus redunca*, *E. yalatensis*) are tree mallee in NVIS_TERRAv0. Of 35 "tree or mallee" taxa, NVIS_TERRAv0 scores 24 as tree and 11 as tree mallee; all 3 with a median AVH height of 4 m or less are tree mallee, while at 5 m the cut-off gains 5 tree mallees but loses 6 trees. The two changes add 5 first-form matches.
+**How this was reached.** The 8 m rule was used in the crosswalk until 1 December 2026, when it was replaced by a rule taking tree mallee or mallee shrub from the taxon's tree and shrub records. That change was unintentional, and on 8 December, after a day in which all mallees were briefly tree mallee to match NVIS_TERRAv0, the 8 m rule was reinstated (LW). NVIS_TERRAv0 does not follow the 8 m height: of the 42 mallee-only taxa it scores tree mallee, 33 have a mean flora height of 8 m or less, and it scores only 7 taxa mallee shrub. Under the 8 m rule 5 of those 7 match, and 35 NVIS_TERRAv0 tree mallees are mallee shrubs in the crosswalk. As with heath shrubs, these are taken as differences in the NVIS_TERRAv0 scoring.
 
-Floras describe a mallee simply as "a mallee", without the trunk counts and diameters NVIS uses, so a taxon described only as a mallee is a tree mallee.
+**"Tree or mallee"** (set to match NVIS_TERRAv0, 8 December 2026). A tree and mallee tie is tree, with the mallee form second, when tree is listed first more often; but when the median AVH height is 4 m or less the mallee form is first and tree second. Of 35 "tree or mallee" taxa, NVIS_TERRAv0 scores 24 as tree and 11 as tree mallee; all 3 with a median AVH height of 4 m or less are mallees, while a 5 m cut-off gains 5 mallees but loses 6 trees.
 
-**Mallets** (set to match NVIS_TERRAv0; settled 8 December 2026). EUCLID describes 57 eucalypts as mallets (single-stemmed, without a lignotuber), and records them as mallee. NVIS_TERRAv0 scores most mallets as tree, but the smallest (*Eucalyptus eremophila*, to 5 m; *E. nutans*, to 3 m) as tree mallee. The crosswalk therefore counts a EUCLID mallet taller than 5 m as tree and one up to 5 m as mallee. Mallets in other floras are not changed.
+**Mallets** (set to match NVIS_TERRAv0; settled 8 December 2026). EUCLID describes 57 eucalypts as mallets (single-stemmed, without a lignotuber), and records them as mallee. NVIS_TERRAv0 scores most mallets as tree, but the smallest (*Eucalyptus eremophila*, to 5 m; *E. nutans*, to 3 m) as tree mallee. The crosswalk therefore counts a EUCLID mallet taller than 5 m as tree and one up to 5 m as mallee; under the 8 m mallee rule these small mallets are mallee shrubs. Mallets in other floras are not changed.
 
 ### 4.12 Tree or shrub
 
@@ -239,9 +239,8 @@ These rules were used in earlier versions and have been replaced. They are liste
 | Chenopod shrubs as all Chenopodiaceae, with *Wilsonia* | 23 listed genera; *Wilsonia* a normal shrub (4.8), 1 December 2026 |
 | Grasses with no tussock, rhizome or stolon records scored tussock grass by default | Other grass, kept apart from spreading other grasses (4.6), 7 December 2026 |
 | Aquatic only when aquatic records outnumbered terrestrial; never sedges, rushes or plants with any woody record | Any aquatic record; any growth form except tree, mallee and shrub (4.13), 7 December 2026 |
-| Mallees split into tree mallee and mallee shrub at 8 m | From tree and shrub records (4.11), 1 December 2026 |
-| Mallee shrub when shrub records outnumber tree records | Always tree mallee (4.11), 8 December 2026 |
-| "Tree or mallee" always tree | Tree mallee when the median AVH height is 4 m or less (4.11), 8 December 2026 |
+| Mallee shrub when shrub records outnumber tree records (1 December 2026, replacing the 8 m rule by mistake) | 8 m rule reinstated (4.11), 8 December 2026 |
+| "Tree or mallee" always tree | Mallee first when the median AVH height is 4 m or less (4.11), 8 December 2026 |
 | Ericaceae heath only when 2 m or less with leaves under 225 mm² (temporary, 7 December) | All Ericaceae (4.9), 8 December 2026 |
 | Centrolepidaceae as rushes | Forbs (4.5), 8 December 2026 |
 | Listed woody and climbing genera (*Cordyline*, *Dracaena*, *Asparagus*, *Eustrephus*) as rushes | Keep their vine, shrub or tree form (4.5), 8 December 2026 |
@@ -259,7 +258,7 @@ These rules were used in earlier versions and have been replaced. They are liste
 ## 8. Status at this version
 
 - **Coverage.** All but six of the 25,117 native taxa (species, subspecies, varieties and forms, excluding phrase names and hybrids) have a growth form.
-- **Agreement with NVIS_TERRAv0.** The crosswalk scores 1,454 of the 1,540 NVIS_TERRAv0 taxa; the rest are genus- or family-level names, or names still being updated. It disagrees on the first form for 278, and for 81 when the second form is counted.
+- **Agreement with NVIS_TERRAv0.** The crosswalk scores 1,454 of the 1,540 NVIS_TERRAv0 taxa; the rest are genus- or family-level names, or names still being updated. It disagrees on the first form for 310, and for 114 when the second form is counted. Most of the difference from earlier versions is mallees under 8 m that NVIS_TERRAv0 scores tree mallee (4.11).
 
 **Implementation** (in `austraits.build-data.scraping.scripts`):
 
