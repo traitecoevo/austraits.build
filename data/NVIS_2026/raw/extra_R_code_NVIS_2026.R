@@ -32,6 +32,7 @@ nvis_to_austraits <- list(
   "vine"                    = c("climber", "climber_herbaceous", "climber_woody"),
   "tussock grass"           = c("tussock", "graminoid"),
   "other_grasses_spreading" = "graminoid",
+  "other grass"             = "graminoid",
   "hummock grass"           = "hummock",
   "sedge"                   = c("graminoid", "tussock", "herb", "geophyte"),
   "rush"                    = c("graminoid", "tussock", "herb", "geophyte"),
